@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta name="google-site-verification" content="cxI_il7-QXsWZ-DRG-2TR2Bf1sraGRAUarEF5xEA5NE" />
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reaksiyon Testi</title>
+  <meta name="google-site-verification" content="cxl_137-Q0xNZ-DRG-2TR20FIsroGRAIarEfSxDA5NE" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLeazas — Oyun Merkezi</title>
   <style>
     :root {
       --bg-main: #09090b;
       --bg-card: #111115;
-      --bg-card-soft: #18181d;
-      --border-subtle: rgba(255, 255, 255, 0.08);
+      --bg-card-soft: #16161c;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.2);
       --text-main: #f4f4f5;
       --text-muted: #a1a1aa;
       --accent: #eab308;
@@ -36,609 +37,1398 @@
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
       padding: 24px;
-      user-select: none;
-      transition: background-color 0.25s ease;
+      overflow-x: hidden;
     }
 
-    .container {
+    .top-bar {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      z-index: 20;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      font-size: 0.95rem;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-soft);
+      transform: translateY(-1px);
+    }
+
+    .view {
+      width: 100%;
+      max-width: 920px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* ANA MENÜ (2 ÜSTTE, 1 ORTANIN ALTINDA) */
+    .hub-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hub-title {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .hub-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .hub-grid {
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .game-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent), var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .game-card.bottom-center {
+      grid-column: 1 / -1;
+      width: calc(50% - 10px);
+      justify-self: center;
+    }
+
+    @media (max-width: 680px) {
+      .hub-grid {
+        grid-template-columns: 1fr;
+      }
+      .game-card.bottom-center {
+        width: 100%;
+      }
+    }
+
+    .card-preview {
+      height: 118px;
+      border-radius: 12px;
+      background: #0d0d10;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .preview-timer {
+      font-size: 2rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .preview-snake {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-snake span {
+      display: inline-block;
+      height: 16px;
+      border-radius: 999px;
+      background: #18181b;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .preview-snake .s-body { width: 42px; }
+    .preview-snake .s-head {
+      width: 20px;
+      height: 20px;
+      background: #09090b;
+      border-color: #ef4444;
+      position: relative;
+    }
+
+    .preview-bird {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .preview-pipe {
+      width: 18px;
+      height: 68px;
+      background: #e4e4e7;
+      border-radius: 4px;
+    }
+
+    .preview-bird-dot {
+      width: 22px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #09090b;
+    }
+
+    .card-tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* 1. REAKSİYON TESTİ */
+    .reaction-container {
       width: 100%;
       max-width: 720px;
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 20px;
-      padding: 28px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      user-select: none;
     }
 
-    .topbar {
+    .reaction-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
       flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      font-size: 20px;
+    }
+
+    .reaction-title {
+      font-size: 1.35rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
     }
 
-    .brand-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 999px;
-      background: var(--accent);
-      box-shadow: 0 0 14px var(--accent);
-    }
-
-    .color-picker {
+    .stats {
       display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .color-label {
-      font-size: 13px;
+      gap: 10px;
+      font-size: 0.9rem;
       color: var(--text-muted);
-      margin-right: 2px;
+      font-variant-numeric: tabular-nums;
     }
 
-    .color-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
+    .stat-box {
       background: var(--bg-card-soft);
-      color: var(--text-main);
       border: 1px solid var(--border-subtle);
-      border-radius: 999px;
       padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+      border-radius: 10px;
     }
 
-    .color-btn:hover {
-      transform: translateY(-1px);
-      border-color: rgba(255, 255, 255, 0.22);
+    .stat-box strong {
+      color: var(--text-main);
     }
 
-    .color-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    .swatch-red { background: #ef4444; }
-    .swatch-blue { background: #3b82f6; }
-    .swatch-yellow { background: #eab308; }
-    .swatch-green { background: #22c55e; }
-
-    .arena {
-      margin-top: 24px;
-      min-height: 310px;
+    .pad {
+      width: 100%;
+      height: 330px;
       border-radius: 16px;
       border: 1px solid var(--border-subtle);
-      background: var(--bg-card-soft);
+      background: #18181b;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 36px 24px;
+      padding: 24px;
       cursor: pointer;
-      transition: background-color 0.12s ease, border-color 0.15s ease, box-shadow 0.2s ease;
+      transition: background-color 0.12s ease, transform 0.08s ease;
     }
 
-    .arena:hover {
-      border-color: rgba(255, 255, 255, 0.18);
+    .pad:active {
+      transform: scale(0.992);
     }
 
-    .arena.state-waiting {
-      background: #17171c;
-      border-color: rgba(255, 255, 255, 0.14);
+    .pad.waiting {
+      background: #7f1d1d;
+      border-color: rgba(248, 113, 113, 0.35);
     }
 
-    .arena.state-ready {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: transparent;
-      box-shadow: 0 0 40px var(--accent-glow);
+    .pad.now {
+      background: #14532d;
+      border-color: rgba(74, 222, 128, 0.45);
     }
 
-    .arena.state-early {
-      background: #271215;
-      border-color: rgba(239, 68, 68, 0.5);
+    .pad.early {
+      background: #1e3a8a;
+      border-color: rgba(96, 165, 250, 0.45);
     }
 
-    .badge {
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--text-muted);
-      margin-bottom: 16px;
+    .pad.result {
+      background: #18181b;
+      border-color: rgba(250, 204, 21, 0.35);
     }
 
-    .arena.state-ready .badge {
-      background: rgba(0, 0, 0, 0.16);
-      color: var(--accent-text);
-    }
-
-    .arena-title {
-      font-size: 32px;
+    .pad-state {
+      font-size: 2rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       margin-bottom: 10px;
     }
 
-    .arena-ms {
-      font-size: 56px;
-      font-weight: 900;
-      letter-spacing: -0.03em;
-      margin: 6px 0 10px;
-      display: none;
+    .pad-sub {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.86);
+      max-width: 460px;
+      line-height: 1.45;
     }
 
-    .arena.state-result .arena-ms {
-      display: block;
+    .ms-readout {
+      margin-top: 12px;
+      font-size: 2.5rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
       color: var(--accent);
     }
 
-    .arena-sub {
-      font-size: 15px;
-      color: var(--text-muted);
-      max-width: 440px;
-      line-height: 1.5;
-    }
-
-    .arena.state-ready .arena-sub {
-      color: rgba(9, 9, 11, 0.82);
-      font-weight: 500;
-    }
-
-    .footer-note {
-      margin-top: 16px;
+    .reaction-footer {
+      margin-top: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 13px;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.85rem;
       color: var(--text-muted);
+    }
+
+    .btn-reset {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* SPOTLIGHT LLEAZAS KUTUSU */
+    .spotlight-wrapper {
+      width: 100%;
+      max-width: 720px;
+      margin-top: 18px;
+    }
+
+    .spotlight-box {
+      position: relative;
+      width: 100%;
+      height: 110px;
+      background: #050506;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .spotlight-text {
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: 0.28em;
+      color: rgba(255, 255, 255, 0.05);
+      transition: color 0.1s ease, text-shadow 0.1s ease;
+      pointer-events: none;
+    }
+
+    .spotlight-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle 175px at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.14),
+        rgba(5, 5, 6, 0.94) 72%,
+        #050506 100%
+      );
+    }
+
+    .spotlight-box:hover .spotlight-text {
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+    }
+
+    /* YAN HEDEF ELEMENTLER (SADECE REAKSİYON EKRANINDA) */
+    .side-target {
+      position: fixed;
+      font-size: 3.2rem;
+      line-height: 1;
+      cursor: crosshair;
+      user-select: none;
+      z-index: 30;
+      display: none;
+      transition: transform 0.12s ease;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5));
+    }
+
+    .side-target:hover {
+      transform: scale(1.12);
+    }
+
+    /* 2. VENOM YILAN OYUNU */
+    .arcade-panel {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .arcade-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
     }
 
-    .pill-accent {
-      color: var(--accent);
-      font-weight: 600;
+    .score-pill {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-subtle);
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    canvas.game-canvas {
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: #070709;
+      max-width: 100%;
+      display: block;
+    }
+
+    .arcade-help {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* 3. FLAPPY BIRD (SİYAH-BEYAZ) */
+    .flappy-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .flappy-score-hud {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      z-index: 5;
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <span>Reaksiyon Testi</span>
-      </div>
-
-      <div class="color-picker" role="group" aria-label="Renk seçimi">
-        <span class="color-label">Renk:</span>
-        <button type="button" class="color-btn" data-color="red" onclick="renkSec('red', this)">
-          <span class="swatch swatch-red"></span> Kırmızı
-        </button>
-        <button type="button" class="color-btn" data-color="blue" onclick="renkSec('blue', this)">
-          <span class="swatch swatch-blue"></span> Mavi
-        </button>
-        <button type="button" class="color-btn active" data-color="yellow" onclick="renkSec('yellow', this)">
-          <span class="swatch swatch-yellow"></span> Sarı
-        </button>
-        <button type="button" class="color-btn" data-color="green" onclick="renkSec('green', this)">
-          <span class="swatch swatch-green"></span> Yeşil
-        </button>
-      </div>
-    </header>
-
-    <section id="arena" class="arena state-idle" onclick="alanTiklandi()" role="button" tabindex="0">
-      <span id="badge" class="badge">Hazır</span>
-      <h1 id="title" class="arena-title">Reaksiyon Testi</h1>
-      <div id="msDisplay" class="arena-ms">0 ms</div>
-      <p id="sub" class="arena-sub">Başlamak için alana tıkla. Ekran seçili renge döndüğünde olabildiğince hızlı bas.</p>
-    </section>
-
-    <div class="footer-note">
-      <span>Aktif renk: <span id="activeColorName" class="pill-accent">Sarı</span></span>
-      <span>Erken basarsan tur sıfırlanır</span>
+  <div class="top-bar">
+    <div class="brand-badge">
+      <span class="brand-dot"></span>
+      <span>LLeazas</span>
     </div>
-  </main>
+    <div class="top-actions">
+      <button class="btn-ghost" id="btnSoundToggle" type="button">Ses: Açık</button>
+      <button class="btn-ghost" id="btnHome" type="button" style="display:none;">Ana Menü</button>
+    </div>
+  </div>
+
+  <!-- ANA EKRAN -->
+  <section class="view active" id="view-hub">
+    <div class="hub-header">
+      <h1 class="hub-title">LLeazas Oyun Merkezi</h1>
+      <p class="hub-sub">Bir oyun seç ve oynamaya başla</p>
+    </div>
+
+    <div class="hub-grid">
+      <button class="game-card" type="button" data-open="view-reaction">
+        <div class="card-preview">
+          <div class="preview-timer">184 ms</div>
+        </div>
+        <div>
+          <div class="card-tag">01 • Refleks</div>
+          <div class="card-title">Reaksiyon Testi</div>
+          <p class="card-desc">Yeşil ekranı yakala, erken tıklama ve gizli LLeazas kutusunu keşfet.</p>
+        </div>
+      </button>
+
+      <button class="game-card" type="button" data-open="view-snake">
+        <div class="card-preview preview-grid-bg">
+          <div class="preview-snake">
+            <span class="s-body"></span>
+            <span class="s-head"></span>
+          </div>
+        </div>
+        <div>
+          <div class="card-tag">02 • Klasik + Venom</div>
+          <div class="card-title">Venom Yılanı</div>
+          <p class="card-desc">Siyah satranç tahtasında nefes alan gülen yüzleri avla ve uzadıkça büyü.</p>
+        </div>
+      </button>
+
+      <button class="game-card bottom-center" type="button" data-open="view-flappy">
+        <div class="card-preview">
+          <div class="preview-bird">
+            <div class="preview-pipe"></div>
+            <div class="preview-bird-dot"></div>
+            <div class="preview-pipe"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card-tag">03 • Siyah-Beyaz Arcade</div>
+          <div class="card-title">Fly Bird</div>
+          <p class="card-desc">Sol tık ile süzül, sütunların arasından geç ve sayacı katla.</p>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- 1. REAKSİYON TESTİ -->
+  <section class="view" id="view-reaction">
+    <div class="reaction-container" id="reactionCard">
+      <div class="reaction-header">
+        <h2 class="reaction-title">Reaksiyon Testi</h2>
+        <div class="stats">
+          <div class="stat-box">Son: <strong id="lastTime">—</strong></div>
+          <div class="stat-box">En İyi: <strong id="bestTime">—</strong></div>
+          <div class="stat-box">Ortalama: <strong id="avgTime">—</strong></div>
+        </div>
+      </div>
+
+      <div class="pad" id="pad" role="button" tabindex="0" aria-label="Reaksiyon Testi Alanı">
+        <div class="pad-state" id="padState">Başlamak için tıkla</div>
+        <div class="pad-sub" id="padSub">Kırmızı ekranda bekle. Yeşil olunca olabildiğince hızlı tıkla!</div>
+        <div class="ms-readout" id="msReadout" style="display:none;"></div>
+      </div>
+
+      <div class="reaction-footer">
+        <span id="attemptsInfo">Deneme: 0</span>
+        <button class="btn-reset" id="resetBtn" type="button">İstatistikleri Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="spotlight-wrapper" id="spotlightWrapper">
+      <div class="spotlight-box" id="spotlightBox">
+        <div class="spotlight-text">LLEAZAS</div>
+        <div class="spotlight-overlay"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. VENOM YILAN OYUNU -->
+  <section class="view" id="view-snake">
+    <div class="arcade-panel">
+      <div class="arcade-top">
+        <h2>Venom Yılanı</h2>
+        <div class="stats">
+          <div class="score-pill">Skor: <span id="snakeScore">0</span></div>
+          <div class="score-pill">Rekor: <span id="snakeBest">0</span></div>
+          <button class="btn-reset" id="snakeRestart" type="button">Yeniden Başlat</button>
+        </div>
+      </div>
+      <canvas class="game-canvas" id="snakeCanvas" width="480" height="480"></canvas>
+      <p class="arcade-help">W A S D veya Yön Tuşları ile hareket et • Gülen yüze yaklaşınca ağız açılır</p>
+    </div>
+  </section>
+
+  <!-- 3. FLAPPY BIRD -->
+  <section class="view" id="view-flappy">
+    <div class="arcade-panel">
+      <div class="arcade-top">
+        <h2>Fly Bird</h2>
+        <div class="stats">
+          <div class="score-pill">Rekor: <span id="flappyBest">0</span></div>
+          <button class="btn-reset" id="flappyRestart" type="button">Yeniden Başlat</button>
+        </div>
+      </div>
+      <div class="flappy-wrap">
+        <div class="flappy-score-hud" id="flappyScoreHud">0</div>
+        <canvas class="game-canvas" id="flappyCanvas" width="420" height="540"></canvas>
+      </div>
+      <p class="arcade-help">Sol tık veya Boşluk (Space) ile havalan</p>
+    </div>
+  </section>
+
+  <!-- YAN HEDEF ELEMANLAR -->
+  <div class="side-target" id="targetLeft" title="Tıkla ve kaçır!">🍪</div>
+  <div class="side-target" id="targetRight" title="Tıkla ve kaçır!">🎯</div>
 
   <script>
-    const RENKLER = {
-      red: {
-        ad: "Kırmızı",
-        hex: "#ef4444",
-        text: "#ffffff",
-        soft: "rgba(239, 68, 68, 0.16)",
-        glow: "rgba(239, 68, 68, 0.34)"
+    // SES MOTORU (Web Audio API)
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq, duration, type = "sine", gainVal = 0.08, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (_) {}
+    }
+
+    const sfx = {
+      start: () => playTone(320, 0.08, "triangle", 0.07),
+      go: () => {
+        playTone(660, 0.07, "sine", 0.09, 0);
+        playTone(880, 0.11, "sine", 0.09, 0.05);
       },
-      blue: {
-        ad: "Mavi",
-        hex: "#3b82f6",
-        text: "#ffffff",
-        soft: "rgba(59, 130, 246, 0.16)",
-        glow: "rgba(59, 130, 246, 0.34)"
+      early: () => {
+        playTone(210, 0.14, "sawtooth", 0.07, 0);
+        playTone(150, 0.18, "sawtooth", 0.07, 0.1);
       },
-      yellow: {
-        ad: "Sarı",
-        hex: "#eab308",
-        text: "#09090b",
-        soft: "rgba(234, 179, 8, 0.16)",
-        glow: "rgba(234, 179, 8, 0.34)"
+      win: () => {
+        playTone(587, 0.08, "triangle", 0.08, 0);
+        playTone(784, 0.12, "triangle", 0.08, 0.07);
       },
-      green: {
-        ad: "Yeşil",
-        hex: "#22c55e",
-        text: "#09090b",
-        soft: "rgba(34, 197, 94, 0.16)",
-        glow: "rgba(34, 197, 94, 0.34)"
-      }
+      pop: () => playTone(520 + Math.random() * 180, 0.07, "sine", 0.08),
+      bite: () => {
+        playTone(180, 0.09, "sawtooth", 0.08, 0);
+        playTone(420, 0.08, "triangle", 0.08, 0.05);
+      },
+      flap: () => playTone(460, 0.07, "sine", 0.07),
+      point: () => playTone(920, 0.08, "square", 0.045),
+      crash: () => playTone(120, 0.22, "sawtooth", 0.09)
     };
 
-    let seciliRenk = "yellow";
-    let durum = "idle"; // idle | waiting | ready | result | early
-    let beklemeZamanlayici = null;
-    let baslangicZamani = 0;
+    const btnSoundToggle = document.getElementById("btnSoundToggle");
+    btnSoundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      btnSoundToggle.textContent = soundEnabled ? "Ses: Açık" : "Ses: Kapalı";
+    });
 
-    const root = document.documentElement;
-    const arena = document.getElementById("arena");
-    const badge = document.getElementById("badge");
-    const title = document.getElementById("title");
-    const msDisplay = document.getElementById("msDisplay");
-    const sub = document.getElementById("sub");
-    const activeColorName = document.getElementById("activeColorName");
+    // SAYFA / OYUN GEÇİŞLERİ
+    const views = {
+      hub: document.getElementById("view-hub"),
+      reaction: document.getElementById("view-reaction"),
+      snake: document.getElementById("view-snake"),
+      flappy: document.getElementById("view-flappy")
+    };
+    const btnHome = document.getElementById("btnHome");
+    const targetLeft = document.getElementById("targetLeft");
+    const targetRight = document.getElementById("targetRight");
 
-    function renkSec(renkKey, butonEl) {
-      const veri = RENKLER[renkKey];
-      if (!veri) return;
+    function updateSideTargetsVisibility(isReaction) {
+      targetLeft.style.display = isReaction ? "block" : "none";
+      targetRight.style.display = isReaction ? "block" : "none";
+      if (isReaction) {
+        placeTargetSafely(targetLeft, "left");
+        placeTargetSafely(targetRight, "right");
+      }
+    }
 
-      seciliRenk = renkKey;
-      root.style.setProperty("--accent", veri.hex);
-      root.style.setProperty("--accent-text", veri.text);
-      root.style.setProperty("--accent-soft", veri.soft);
-      root.style.setProperty("--accent-glow", veri.glow);
-      activeColorName.textContent = veri.ad;
+    function openView(viewId) {
+      Object.values(views).forEach((v) => v.classList.remove("active"));
+      const targetView = document.getElementById(viewId);
+      if (targetView) targetView.classList.add("active");
 
-      document.querySelectorAll(".color-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn === butonEl);
+      const isHub = viewId === "view-hub";
+      btnHome.style.display = isHub ? "none" : "inline-block";
+      updateSideTargetsVisibility(viewId === "view-reaction");
+
+      if (viewId === "view-snake") {
+        resetSnakeGame();
+      } else if (viewId === "view-flappy") {
+        resetFlappyGame();
+      }
+    }
+
+    document.querySelectorAll("[data-open]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sfx.start();
+        openView(btn.getAttribute("data-open"));
       });
+    });
 
-      if (durum === "ready") {
-        arena.style.backgroundColor = veri.hex;
-        arena.style.color = veri.text;
+    btnHome.addEventListener("click", () => {
+      clearTimeout(waitTimer);
+      openView("view-hub");
+    });
+
+    // 1. REAKSİYON TESTİ MANTIĞI
+    const pad = document.getElementById("pad");
+    const padState = document.getElementById("padState");
+    const padSub = document.getElementById("padSub");
+    const msReadout = document.getElementById("msReadout");
+    const lastTimeEl = document.getElementById("lastTime");
+    const bestTimeEl = document.getElementById("bestTime");
+    const avgTimeEl = document.getElementById("avgTime");
+    const attemptsInfoEl = document.getElementById("attemptsInfo");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let phase = "idle"; // idle | waiting | now | result
+    let waitTimer = null;
+    let startPerf = 0;
+    let times = [];
+
+    function formatMs(val) {
+      return `${Math.round(val)} ms`;
+    }
+
+    function updateStats() {
+      if (times.length === 0) {
+        lastTimeEl.textContent = "—";
+        bestTimeEl.textContent = "—";
+        avgTimeEl.textContent = "—";
+        attemptsInfoEl.textContent = "Deneme: 0";
+        return;
+      }
+      const last = times[times.length - 1];
+      const best = Math.min(...times);
+      const avg = times.reduce((a, b) => a + b, 0) / times.length;
+      lastTimeEl.textContent = formatMs(last);
+      bestTimeEl.textContent = formatMs(best);
+      avgTimeEl.textContent = formatMs(avg);
+      attemptsInfoEl.textContent = `Deneme: ${times.length}`;
+    }
+
+    function startWaiting() {
+      clearTimeout(waitTimer);
+      phase = "waiting";
+      pad.className = "pad waiting";
+      padState.textContent = "Bekle...";
+      padSub.textContent = "Yeşil ekran gelene kadar basma.";
+      msReadout.style.display = "none";
+      sfx.start();
+
+      const delay = 1100 + Math.random() * 2600;
+      waitTimer = setTimeout(() => {
+        phase = "now";
+        pad.className = "pad now";
+        padState.textContent = "ŞİMDİ BAS!";
+        padSub.textContent = "Hemen tıkla!";
+        msReadout.style.display = "none";
+        startPerf = performance.now();
+        sfx.go();
+      }, delay);
+    }
+
+    function handlePadPress() {
+      if (!views.reaction.classList.contains("active")) return;
+
+      if (phase === "idle" || phase === "result") {
+        startWaiting();
+      } else if (phase === "waiting") {
+        clearTimeout(waitTimer);
+        phase = "idle";
+        pad.className = "pad early";
+        padState.textContent = "VAAAY BABA VAAAY";
+        padSub.textContent = "Tahmin etmek yok — tekrar denemek için tıkla.";
+        msReadout.style.display = "none";
+        sfx.early();
+      } else if (phase === "now") {
+        const elapsed = performance.now() - startPerf;
+        times.push(elapsed);
+        updateStats();
+        phase = "result";
+        pad.className = "pad result";
+        padState.textContent = "Süren:";
+        padSub.textContent = "Tekrar denemek için tıkla.";
+        msReadout.textContent = formatMs(elapsed);
+        msReadout.style.display = "block";
+        sfx.win();
       }
     }
 
-    function durumuAyarla(yeniDurum) {
-      durum = yeniDurum;
-      arena.className = "arena state-" + yeniDurum;
-      arena.style.backgroundColor = "";
-      arena.style.color = "";
-      msDisplay.style.display = "none";
+    pad.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      handlePadPress();
+    });
 
-      const renkAdi = RENKLER[seciliRenk].ad;
-
-      if (yeniDurum === "waiting") {
-        badge.textContent = "Bekle";
-        title.textContent = "Rengi Bekle...";
-        sub.textContent = "Alan " + renkAdi + " renge dönene kadar basma.";
-      } else if (yeniDurum === "ready") {
-        badge.textContent = "Şimdi";
-        title.textContent = "ŞİMDİ BAS!";
-        sub.textContent = "Hemen tıkla ve milisaniyeni gör.";
-        arena.style.backgroundColor = RENKLER[seciliRenk].hex;
-        arena.style.color = RENKLER[seciliRenk].text;
-      } else if (yeniDurum === "result") {
-        badge.textContent = "Tamamlandı";
-        title.textContent = "Reaksiyon Süren";
-        msDisplay.style.display = "block";
-        sub.textContent = "Tekrar denemek için alana tıkla.";
-      } else if (yeniDurum === "early") {
-        badge.textContent = "Erken Bastın";
-        title.textContent = "VAAAY BABA VAAAY";
-        sub.textContent = "Tahmin etmek yok. Tekrar başlamak için alana tıkla.";
-      }
-    }
-
-    function testiBaslat() {
-      clearTimeout(beklemeZamanlayici);
-      durumuAyarla("waiting");
-
-      const gecikmeMs = Math.floor(Math.random() * 2800) + 1200; // 1.2s - 4.0s
-      beklemeZamanlayici = setTimeout(() => {
-        baslangicZamani = performance.now();
-        durumuAyarla("ready");
-      }, gecikmeMs);
-    }
-
-    function alanTiklandi() {
-      if (durum === "idle" || durum === "result" || durum === "early") {
-        testiBaslat();
-      } else if (durum === "waiting") {
-        clearTimeout(beklemeZamanlayici);
-        durumuAyarla("early");
-      } else if (durum === "ready") {
-        const gecenSure = Math.round(performance.now() - baslangicZamani);
-        msDisplay.textContent = gecenSure + " ms";
-        durumuAyarla("result");
-      }
-    }
-
-    arena.addEventListener("keydown", (e) => {
-      if (e.key === " " || e.key === "Enter") {
+    pad.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "Enter") {
         e.preventDefault();
-        alanTiklandi();
+        handlePadPress();
       }
     });
-  </script>
-</body>
-</html>
-<style>
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 48px;
-  }
 
-  .lleazas-spotlight-box {
-    position: relative;
-    width: 100%;
-    max-width: 1240px;
-    margin: 72px auto 40px auto;
-    padding: 56px 24px;
-    background: #000000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    overflow: hidden;
-    user-select: none;
-    --lx: -9999px;
-    --ly: -9999px;
-    --l-alpha: 0;
-  }
-
-  .lleazas-base-text {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: clamp(4.8rem, 15vw, 10.5rem);
-    font-weight: 900;
-    letter-spacing: 0.14em;
-    line-height: 1.05;
-    color: rgba(255, 255, 255, 0.03);
-    pointer-events: none;
-  }
-
-  .lleazas-lit-text {
-    position: absolute;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: clamp(4.8rem, 15vw, 10.5rem);
-    font-weight: 900;
-    letter-spacing: 0.14em;
-    line-height: 1.05;
-    color: #ffffff;
-    text-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
-    opacity: var(--l-alpha);
-    -webkit-mask-image: radial-gradient(
-      circle 175px at var(--lx) var(--ly),
-      #000 0%,
-      rgba(0, 0, 0, 0.8) 45%,
-      transparent 100%
-    );
-    mask-image: radial-gradient(
-      circle 175px at var(--lx) var(--ly),
-      #000 0%,
-      rgba(0, 0, 0, 0.8) 45%,
-      transparent 100%
-    );
-    transition: opacity 0.15s ease;
-    pointer-events: none;
-  }
-</style>
-
-<div class="lleazas-spotlight-box" id="lleazasSpotlightBox" aria-hidden="true">
-  <span class="lleazas-base-text">LLEAZAS</span>
-  <span class="lleazas-lit-text">LLEAZAS</span>
-</div>
-
-<script>
-  (function () {
-    const box = document.getElementById("lleazasSpotlightBox");
-    if (!box) return;
-
-    function moveLight(clientX, clientY) {
-      const rect = box.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-      box.style.setProperty("--lx", `${x}px`);
-      box.style.setProperty("--ly", `${y}px`);
-      box.style.setProperty("--l-alpha", "1");
-    }
-
-    box.addEventListener("pointermove", (e) => {
-      moveLight(e.clientX, e.clientY);
+    resetBtn.addEventListener("click", () => {
+      clearTimeout(waitTimer);
+      phase = "idle";
+      times = [];
+      updateStats();
+      pad.className = "pad";
+      padState.textContent = "Başlamak için tıkla";
+      padSub.textContent = "Kırmızı ekranda bekle. Yeşil olunca olabildiğince hızlı tıkla!";
+      msReadout.style.display = "none";
     });
 
-    box.addEventListener("pointerdown", (e) => {
-      moveLight(e.clientX, e.clientY);
+    // SPOTLIGHT LLEAZAS KUTUSU
+    const spotlightBox = document.getElementById("spotlightBox");
+    spotlightBox.addEventListener("mousemove", (e) => {
+      const rect = spotlightBox.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      spotlightBox.style.setProperty("--mx", `${x}px`);
+      spotlightBox.style.setProperty("--my", `${y}px`);
     });
 
-    box.addEventListener("pointerleave", () => {
-      box.style.setProperty("--l-alpha", "0");
-    });
-  })();
-</script>
-<style>
-  /* Site içinde artı şeklinde imleç */
-  html, body {
-    cursor: crosshair;
-  }
+    // YAN HEDEFLER (YASAK BÖLGELER DIŞINDA RASTGELE DOĞMA)
+    const emojisLeft = ["🍪", "🥨", "🍩", "🧁"];
+    const emojisRight = ["🎯", "⚡", "🔥", "⭐"];
 
-  /* 2x boyutunda tıklanabilir yılbaşı öğeleri */
-  .lleazas-holiday-cookie {
-    position: fixed;
-    z-index: 20;
-    font-size: clamp(2.7rem, 4.4vw, 4.2rem);
-    line-height: 1;
-    opacity: 0.9;
-    cursor: crosshair;
-    user-select: none;
-    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
-    transition: transform 0.16s ease, opacity 0.16s ease;
-    animation: lleazasCookieFloat 4.2s ease-in-out infinite;
-  }
-
-  .lleazas-holiday-cookie:hover {
-    transform: scale(1.12);
-    opacity: 1;
-  }
-
-  .lleazas-holiday-cookie.lleazas-popping {
-    transform: scale(0.1);
-    opacity: 0;
-  }
-
-  @keyframes lleazasCookieFloat {
-    0%, 100% {
-      margin-top: 0px;
-    }
-    50% {
-      margin-top: -8px;
-    }
-  }
-</style>
-
-<div class="lleazas-holiday-cookie" data-spawn="left-top" title="Tıkla!">🍪</div>
-<div class="lleazas-holiday-cookie" data-spawn="left-bottom" title="Tıkla!">🎄</div>
-<div class="lleazas-holiday-cookie" data-spawn="right-top" title="Tıkla!">🍪</div>
-<div class="lleazas-holiday-cookie" data-spawn="right-bottom" title="Tıkla!">❄️</div>
-
-<script>
-  (function () {
-    const cookies = Array.from(document.querySelectorAll(".lleazas-holiday-cookie"));
-    if (!cookies.length) return;
-
-    function overlapsRect(x, y, size, rect, padding) {
-      if (!rect) return false;
-      return (
-        x + size + padding > rect.left &&
-        x - padding < rect.right &&
-        y + size + padding > rect.top &&
-        y - padding < rect.bottom
-      );
-    }
-
-    function getForbiddenRects() {
-      const rects = [];
-      const spotlightBox = document.getElementById("lleazasSpotlightBox");
-      if (spotlightBox) rects.push(spotlightBox.getBoundingClientRect());
-
-      // Sayfadaki ana reaksiyon testi kutusunu bulur
-      const gameCard =
-        document.querySelector("[class*='card'], [class*='box'], [class*='container'], [class*='panel'], main") ||
-        document.body.firstElementChild;
-
-      if (gameCard && gameCard !== spotlightBox) {
-        const r = gameCard.getBoundingClientRect();
-        if (r.width > 120 && r.height > 120) {
-          rects.push(r);
-        }
-      }
-      return rects;
-    }
-
-    function placeCookieRandomly(el, preferredZone) {
-      const size = Math.max(el.offsetWidth || 64, el.offsetHeight || 64);
+    function isOverlappingForbidden(x, y, size) {
       const margin = 16;
-      const maxX = Math.max(margin, window.innerWidth - size - margin);
-      const maxY = Math.max(margin, window.innerHeight - size - margin);
-      const forbidden = getForbiddenRects();
+      const forbiddenEls = [
+        document.getElementById("reactionCard"),
+        document.getElementById("spotlightWrapper")
+      ];
+      for (const el of forbiddenEls) {
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        const overlaps =
+          x + size + margin > r.left &&
+          x - margin < r.right &&
+          y + size + margin > r.top &&
+          y - margin < r.bottom;
+        if (overlaps) return true;
+      }
+      return false;
+    }
 
-      let chosenX = margin;
-      let chosenY = margin;
-      let found = false;
+    function placeTargetSafely(el, side) {
+      const size = 56;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let chosenX = side === "left" ? 24 : Math.max(24, vw - size - 24);
+      let chosenY = 90;
 
-      for (let attempt = 0; attempt < 80; attempt++) {
-        let candidateX = margin + Math.random() * Math.max(1, maxX - margin);
-        let candidateY = margin + Math.random() * Math.max(1, maxY - margin);
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const minX = side === "left" ? 16 : Math.max(16, vw * 0.55);
+        const maxX = side === "left" ? Math.min(vw - size - 16, vw * 0.35) : vw - size - 16;
+        const candX = Math.max(16, Math.min(vw - size - 16, minX + Math.random() * Math.max(20, maxX - minX)));
+        const candY = Math.max(70, Math.min(vh - size - 16, 70 + Math.random() * Math.max(40, vh - size - 86)));
 
-        // İlk yerleşimde sol/sağ kenarlara öncelik verir
-        if (preferredZone) {
-          const halfW = window.innerWidth * 0.45;
-          if (preferredZone.startsWith("left")) {
-            candidateX = margin + Math.random() * Math.max(1, Math.min(maxX, halfW) - margin);
-          } else if (preferredZone.startsWith("right")) {
-            const minRight = Math.max(margin, window.innerWidth * 0.55);
-            candidateX = minRight + Math.random() * Math.max(1, maxX - minRight);
-          }
-        }
-
-        const hitsForbidden = forbidden.some((r) => overlapsRect(candidateX, candidateY, size, r, 24));
-        if (!hitsForbidden) {
-          chosenX = candidateX;
-          chosenY = candidateY;
-          found = true;
+        if (!isOverlappingForbidden(candX, candY, size)) {
+          chosenX = candX;
+          chosenY = candY;
           break;
         }
       }
 
-      // Dar ekranda boş yer kalmazsa en üst veya en alt kenara koyar
-      if (!found) {
-        chosenX = margin + Math.random() * Math.max(1, maxX - margin);
-        chosenY = Math.random() < 0.5 ? margin : maxY;
-      }
-
-      el.style.left = `${Math.round(chosenX)}px`;
-      el.style.top = `${Math.round(chosenY)}px`;
+      el.style.left = `${chosenX}px`;
+      el.style.top = `${chosenY}px`;
     }
 
-    function initPositions() {
-      cookies.forEach((el) => {
-        placeCookieRandomly(el, el.dataset.spawn || null);
-      });
-    }
-
-    cookies.forEach((el) => {
-      el.addEventListener("click", (e) => {
-        e.stopPropagation();
-        el.classList.add("lleazas-popping");
-        setTimeout(() => {
-          placeCookieRandomly(el, null);
-          el.classList.remove("lleazas-popping");
-        }, 140);
-      });
+    targetLeft.addEventListener("click", () => {
+      sfx.pop();
+      targetLeft.textContent = emojisLeft[Math.floor(Math.random() * emojisLeft.length)];
+      placeTargetSafely(targetLeft, "left");
     });
 
-    window.addEventListener("load", initPositions);
-    window.addEventListener("resize", initPositions);
-    initPositions();
-  })();
-</script>
+    targetRight.addEventListener("click", () => {
+      sfx.pop();
+      targetRight.textContent = emojisRight[Math.floor(Math.random() * emojisRight.length)];
+      placeTargetSafely(targetRight, "right");
+    });
 
+    window.addEventListener("resize", () => {
+      if (views.reaction.classList.contains("active")) {
+        placeTargetSafely(targetLeft, "left");
+        placeTargetSafely(targetRight, "right");
+      }
+    });
+
+    // 2. VENOM YILAN OYUNU (SİYAH SATRANÇ TAHTASI + YUVARLAK PİKSEL LL GÜLEN YÜZ + VENOM KAFA)
+    const snakeCanvas = document.getElementById("snakeCanvas");
+    const sCtx = snakeCanvas.getContext("2d");
+    const snakeScoreEl = document.getElementById("snakeScore");
+    const snakeBestEl = document.getElementById("snakeBest");
+    const snakeRestartBtn = document.getElementById("snakeRestart");
+
+    const GRID_SIZE = 20;
+    const CELL_PX = snakeCanvas.width / GRID_SIZE;
+    let snake = [];
+    let dir = { x: 1, y: 0 };
+    let nextDir = { x: 1, y: 0 };
+    let food = { x: 14, y: 10 };
+    let snakeScore = 0;
+    let snakeBest = Number(localStorage.getItem("lleazas_snake_best") || 0);
+    let snakeGameOver = false;
+    let lastSnakeStep = 0;
+    const SNAKE_STEP_MS = 105;
+
+    snakeBestEl.textContent = snakeBest;
+
+    function spawnSnakeFood() {
+      let pos;
+      do {
+        pos = {
+          x: Math.floor(Math.random() * GRID_SIZE),
+          y: Math.floor(Math.random() * GRID_SIZE)
+        };
+      } while (snake.some((seg) => seg.x === pos.x && seg.y === pos.y));
+      food = pos;
+    }
+
+    function resetSnakeGame() {
+      snake = [
+        { x: 8, y: 10 },
+        { x: 7, y: 10 },
+        { x: 6, y: 10 },
+        { x: 5, y: 10 }
+      ];
+      dir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+      snakeScore = 0;
+      snakeGameOver = false;
+      snakeScoreEl.textContent = "0";
+      spawnSnakeFood();
+    }
+
+    snakeRestartBtn.addEventListener("click", resetSnakeGame);
+
+    function drawCheckerboard() {
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const isEven = (r + c) % 2 === 0;
+          sCtx.fillStyle = isEven ? "#0b0b0e" : "#141419";
+          sCtx.fillRect(c * CELL_PX, r * CELL_PX, CELL_PX, CELL_PX);
+        }
+      }
+    }
+
+    // Yuvarlak, piksel dokulu, nefes alan LL gülen yüz
+    function drawRoundPixelSmiley(nowMs) {
+      const cx = (food.x + 0.5) * CELL_PX;
+      const cy = (food.y + 0.5) * CELL_PX;
+      const breath = 1 + Math.sin(nowMs * 0.006) * 0.11;
+      const radius = CELL_PX * 0.44 * breath;
+
+      sCtx.save();
+      sCtx.beginPath();
+      sCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      sCtx.fillStyle = "#f4f4f5";
+      sCtx.fill();
+      sCtx.lineWidth = 2;
+      sCtx.strokeStyle = "#18181b";
+      sCtx.stroke();
+
+      // Piksel bloklu LL gözler ve gülümseme
+      const px = Math.max(2, (radius * 0.16));
+      sCtx.fillStyle = "#09090b";
+
+      // Sol "L" göz
+      sCtx.fillRect(cx - radius * 0.42, cy - radius * 0.36, px, px * 2.2);
+      sCtx.fillRect(cx - radius * 0.42, cy - radius * 0.36 + px * 1.6, px * 1.8, px);
+
+      // Sağ "L" göz
+      sCtx.fillRect(cx + radius * 0.12, cy - radius * 0.36, px, px * 2.2);
+      sCtx.fillRect(cx + radius * 0.12, cy - radius * 0.36 + px * 1.6, px * 1.8, px);
+
+      // Gülümseme yay
+      sCtx.beginPath();
+      sCtx.arc(cx, cy + radius * 0.08, radius * 0.44, 0.18 * Math.PI, 0.82 * Math.PI);
+      sCtx.lineWidth = Math.max(2, px * 0.85);
+      sCtx.lineCap = "round";
+      sCtx.strokeStyle = "#09090b";
+      sCtx.stroke();
+
+      sCtx.restore();
+    }
+
+    function drawVenomSnake(nowMs) {
+      const head = snake[0];
+      const distToFood = Math.hypot(head.x - food.x, head.y - food.y);
+      const mouthOpenAmount = Math.max(0, Math.min(1, (3.2 - distToFood) / 2.6));
+
+      // Kuyruktan başa doğru gövde halkaları
+      for (let i = snake.length - 1; i >= 1; i--) {
+        const seg = snake[i];
+        const t = i / Math.max(1, snake.length - 1);
+        const r = CELL_PX * (0.45 - t * 0.12);
+        const cx = (seg.x + 0.5) * CELL_PX;
+        const cy = (seg.y + 0.5) * CELL_PX;
+
+        sCtx.save();
+        sCtx.beginPath();
+        sCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        sCtx.fillStyle = i % 2 === 0 ? "#09090b" : "#131318";
+        sCtx.fill();
+        sCtx.lineWidth = 1.6;
+        sCtx.strokeStyle = "rgba(255,255,255,0.16)";
+        sCtx.stroke();
+
+        // Kırmızı damar/çizgi vurgu
+        if (i % 3 === 1) {
+          sCtx.beginPath();
+          sCtx.arc(cx, cy, r * 0.55, 0.2, 1.3);
+          sCtx.strokeStyle = "rgba(220, 38, 38, 0.45)";
+          sCtx.lineWidth = 1.4;
+          sCtx.stroke();
+        }
+        sCtx.restore();
+      }
+
+      // Venom kafa
+      const hcx = (head.x + 0.5) * CELL_PX;
+      const hcy = (head.y + 0.5) * CELL_PX;
+      const angle = Math.atan2(dir.y, dir.x);
+
+      sCtx.save();
+      sCtx.translate(hcx, hcy);
+      sCtx.rotate(angle);
+
+      // Kırmızı çatal dil (yaklaşınca veya arada dışarı çıkar)
+      const tongueLen = (6 + mouthOpenAmount * 8 + Math.sin(nowMs * 0.015) * 2) * (CELL_PX / 24);
+      sCtx.strokeStyle = "#ef4444";
+      sCtx.lineWidth = 2;
+      sCtx.beginPath();
+      sCtx.moveTo(CELL_PX * 0.35, 0);
+      sCtx.lineTo(CELL_PX * 0.35 + tongueLen, 0);
+      sCtx.lineTo(CELL_PX * 0.35 + tongueLen + 4, -3);
+      sCtx.moveTo(CELL_PX * 0.35 + tongueLen, 0);
+      sCtx.lineTo(CELL_PX * 0.35 + tongueLen + 4, 3);
+      sCtx.stroke();
+
+      // Üst çene ve alt çene (yeme yaklaştıkça açılır)
+      const jawAngle = mouthOpenAmount * 0.42;
+
+      // Üst kafa
+      sCtx.save();
+      sCtx.rotate(-jawAngle);
+      sCtx.beginPath();
+      sCtx.ellipse(1, -CELL_PX * 0.14, CELL_PX * 0.52, CELL_PX * 0.32, 0, Math.PI, 0);
+      sCtx.fillStyle = "#060608";
+      sCtx.fill();
+      sCtx.lineWidth = 1.6;
+      sCtx.strokeStyle = "#e4e4e7";
+      sCtx.stroke();
+
+      // Venom beyaz keskin göz
+      sCtx.fillStyle = "#ffffff";
+      sCtx.beginPath();
+      sCtx.moveTo(0, -CELL_PX * 0.24);
+      sCtx.lineTo(CELL_PX * 0.26, -CELL_PX * 0.14);
+      sCtx.lineTo(CELL_PX * 0.04, -CELL_PX * 0.06);
+      sCtx.closePath();
+      sCtx.fill();
+      sCtx.restore();
+
+      // Alt çene
+      sCtx.save();
+      sCtx.rotate(jawAngle);
+      sCtx.beginPath();
+      sCtx.ellipse(1, CELL_PX * 0.14, CELL_PX * 0.5, CELL_PX * 0.28, 0, 0, Math.PI);
+      sCtx.fillStyle = "#09090c";
+      sCtx.fill();
+      sCtx.lineWidth = 1.6;
+      sCtx.strokeStyle = "#ef4444";
+      sCtx.stroke();
+      sCtx.restore();
+
+      sCtx.restore();
+    }
+
+    function stepSnake() {
+      if (snakeGameOver) return;
+      dir = nextDir;
+      const head = snake[0];
+      const newHead = { x: head.x + dir.x, y: head.y + dir.y };
+
+      const hitWall =
+        newHead.x < 0 ||
+        newHead.x >= GRID_SIZE ||
+        newHead.y < 0 ||
+        newHead.y >= GRID_SIZE;
+      const hitSelf = snake.some((seg) => seg.x === newHead.x && seg.y === newHead.y);
+
+      if (hitWall || hitSelf) {
+        snakeGameOver = true;
+        sfx.crash();
+        return;
+      }
+
+      snake.unshift(newHead);
+
+      if (newHead.x === food.x && newHead.y === food.y) {
+        snakeScore += 1;
+        snakeScoreEl.textContent = snakeScore;
+        if (snakeScore > snakeBest) {
+          snakeBest = snakeScore;
+          snakeBestEl.textContent = snakeBest;
+          localStorage.setItem("lleazas_snake_best", String(snakeBest));
+        }
+        sfx.bite();
+        spawnSnakeFood();
+      } else {
+        snake.pop();
+      }
+    }
+
+    function renderSnake(nowMs) {
+      if (nowMs - lastSnakeStep >= SNAKE_STEP_MS) {
+        lastSnakeStep = nowMs;
+        stepSnake();
+      }
+
+      drawCheckerboard();
+      drawRoundPixelSmiley(nowMs);
+      drawVenomSnake(nowMs);
+
+      if (snakeGameOver) {
+        sCtx.fillStyle = "rgba(0, 0, 0, 0.72)";
+        sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+        sCtx.fillStyle = "#ffffff";
+        sCtx.font = "800 28px sans-serif";
+        sCtx.textAlign = "center";
+        sCtx.fillText("OYUN BİTTİ", snakeCanvas.width / 2, snakeCanvas.height / 2 - 10);
+        sCtx.font = "600 15px sans-serif";
+        sCtx.fillStyle = "#d4d4d8";
+        sCtx.fillText("Yeniden Başlat'a bas veya Space'e dokun", snakeCanvas.width / 2, snakeCanvas.height / 2 + 22);
+      }
+    }
+
+    // 3. FLAPPY BIRD (SİYAH-BEYAZ)
+    const flappyCanvas = document.getElementById("flappyCanvas");
+    const fCtx = flappyCanvas.getContext("2d");
+    const flappyScoreHud = document.getElementById("flappyScoreHud");
+    const flappyBestEl = document.getElementById("flappyBest");
+    const flappyRestartBtn = document.getElementById("flappyRestart");
+
+    let birdY = 240;
+    let birdVy = 0;
+    let pipes = [];
+    let flappyScore = 0;
+    let flappyBest = Number(localStorage.getItem("lleazas_flappy_best") || 0);
+    let flappyGameOver = false;
+    let pipeSpawnCounter = 0;
+
+    flappyBestEl.textContent = flappyBest;
+
+    function resetFlappyGame() {
+      birdY = 240;
+      birdVy = 0;
+      pipes = [];
+      flappyScore = 0;
+      flappyGameOver = false;
+      pipeSpawnCounter = 0;
+      flappyScoreHud.textContent = "0";
+    }
+
+    function flapBird() {
+      if (!views.flappy.classList.contains("active")) return;
+      if (flappyGameOver) {
+        resetFlappyGame();
+        return;
+      }
+      birdVy = -7.2;
+      sfx.flap();
+    }
+
+    flappyCanvas.addEventListener("mousedown", (e) => {
+      if (e.button === 0) {
+        e.preventDefault();
+        flapBird();
+      }
+    });
+
+    flappyRestartBtn.addEventListener("click", resetFlappyGame);
+
+    function stepFlappy() {
+      if (flappyGameOver) return;
+
+      const gravity = 0.42;
+      const birdX = 95;
+      const birdR = 14;
+      const pipeWidth = 58;
+      const gapHeight = 146;
+
+      birdVy += gravity;
+      birdY += birdVy;
+
+      if (birdY - birdR < 0) {
+        birdY = birdR;
+        birdVy = 0;
+      }
+      if (birdY + birdR >= flappyCanvas.height) {
+        birdY = flappyCanvas.height - birdR;
+        flappyGameOver = true;
+        sfx.crash();
+        return;
+      }
+
+      pipeSpawnCounter++;
+      if (pipeSpawnCounter >= 92) {
+        pipeSpawnCounter = 0;
+        const minTop = 55;
+        const maxTop = flappyCanvas.height - gapHeight - 65;
+        const topHeight = minTop + Math.random() * Math.max(20, maxTop - minTop);
+        pipes.push({
+          x: flappyCanvas.width + 10,
+          top: topHeight,
+          gap: gapHeight,
+          passed: false
+        });
+      }
+
+      for (let i = pipes.length - 1; i >= 0; i--) {
+        const p = pipes[i];
+        p.x -= 2.8;
+
+        if (!p.passed && p.x + pipeWidth < birdX) {
+          p.passed = true;
+          flappyScore += 1;
+          flappyScoreHud.textContent = flappyScore;
+          if (flappyScore > flappyBest) {
+            flappyBest = flappyScore;
+            flappyBestEl.textContent = flappyBest;
+            localStorage.setItem("lleazas_flappy_best", String(flappyBest));
+          }
+          sfx.point();
+        }
+
+        const withinX = birdX + birdR > p.x && birdX - birdR < p.x + pipeWidth;
+        const hitTop = birdY - birdR < p.top;
+        const hitBottom = birdY + birdR > p.top + p.gap;
+
+        if (withinX && (hitTop || hitBottom)) {
+          flappyGameOver = true;
+          sfx.crash();
+          return;
+        }
+
+        if (p.x + pipeWidth < -20) {
+          pipes.splice(i, 1);
+        }
+      }
+    }
+
+    function renderFlappy() {
+      stepFlappy();
+
+      // Siyah-beyaz zemin ve çizgiler
+      fCtx.fillStyle = "#050505";
+      fCtx.fillRect(0, 0, flappyCanvas.width, flappyCanvas.height);
+
+      fCtx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+      fCtx.lineWidth = 1;
+      for (let x = 0; x < flappyCanvas.width; x += 30) {
+        fCtx.beginPath();
+        fCtx.moveTo(x, 0);
+        fCtx.lineTo(x, flappyCanvas.height);
+        fCtx.stroke();
+      }
+
+      // Üst ve alt sütunlar (beyaz)
+      const pipeWidth = 58;
+      for (const p of pipes) {
+        fCtx.fillStyle = "#f4f4f5";
+        fCtx.fillRect(p.x, 0, pipeWidth, p.top);
+        fCtx.fillRect(p.x - 4, p.top - 16, pipeWidth + 8, 16);
+
+        const bottomY = p.top + p.gap;
+        fCtx.fillRect(p.x, bottomY, pipeWidth, flappyCanvas.height - bottomY);
+        fCtx.fillRect(p.x - 4, bottomY, pipeWidth + 8, 16);
+      }
+
+      // Siyah-beyaz kuş
+      const birdX = 95;
+      fCtx.save();
+      fCtx.translate(birdX, birdY);
+      const tilt = Math.max(-0.45, Math.min(0.75, birdVy * 0.06));
+      fCtx.rotate(tilt);
+
+      fCtx.beginPath();
+      fCtx.arc(0, 0, 14, 0, Math.PI * 2);
+      fCtx.fillStyle = "#ffffff";
+      fCtx.fill();
+      fCtx.lineWidth = 2;
+      fCtx.strokeStyle = "#09090b";
+      fCtx.stroke();
+
+      // Göz ve gaga
+      fCtx.fillStyle = "#09090b";
+      fCtx.beginPath();
+      fCtx.arc(5, -3, 2.8, 0, Math.PI * 2);
+      fCtx.fill();
+
+      fCtx.fillStyle = "#d4d4d8";
+      fCtx.beginPath();
+      fCtx.moveTo(12, -2);
+      fCtx.lineTo(20, 1);
+      fCtx.lineTo(12, 4);
+      fCtx.closePath();
+      fCtx.fill();
+      fCtx.restore();
+
+      if (flappyGameOver) {
+        fCtx.fillStyle = "rgba(0, 0, 0, 0.72)";
+        fCtx.fillRect(0, 0, flappyCanvas.width, flappyCanvas.height);
+        fCtx.fillStyle = "#ffffff";
+        fCtx.font = "800 28px sans-serif";
+        fCtx.textAlign = "center";
+        fCtx.fillText("DÜŞTÜN!", flappyCanvas.width / 2, flappyCanvas.height / 2 - 10);
+        fCtx.font = "600 15px sans-serif";
+        fCtx.fillStyle = "#e4e4e7";
+        fCtx.fillText("Sol tık veya Space ile tekrar dene", flappyCanvas.width / 2, flappyCanvas.height / 2 + 22);
+      }
+    }
+
+    // KLAVYE KONTROLLERİ
+    window.addEventListener("keydown", (e) => {
+      if (views.snake.classList.contains("active")) {
+        const k = e.key.toLowerCase();
+        if ((k === "arrowup" || k === "w") && dir.y !== 1) {
+          e.preventDefault();
+          nextDir = { x: 0, y: -1 };
+        } else if ((k === "arrowdown" || k === "s") && dir.y !== -1) {
+          e.preventDefault();
+          nextDir = { x: 0, y: 1 };
+        } else if ((k === "arrowleft" || k === "a") && dir.x !== 1) {
+          e.preventDefault();
+          nextDir = { x: -1, y: 0 };
+        } else if ((k === "arrowright" || k === "d") && dir.x !== -1) {
+          e.preventDefault();
+          nextDir = { x: 1, y: 0 };
+        } else if (e.code === "Space" && snakeGameOver) {
+          e.preventDefault();
+          resetSnakeGame();
+        }
+      } else if (views.flappy.classList.contains("active")) {
+        if (e.code === "Space") {
+          e.preventDefault();
+          flapBird();
+        }
+      }
+    });
+
+    // ANA DÖNGÜ
+    function loop(nowMs) {
+      if (views.snake.classList.contains("active")) {
+        renderSnake(nowMs);
+      } else if (views.flappy.classList.contains("active")) {
+        renderFlappy();
+      }
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
