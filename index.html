@@ -150,6 +150,10 @@
       gap: 18px;
     }
 
+    body.game-started .login-box {
+      display: none;
+    }
+
     .login-title {
       font-size: 24px;
       font-weight: 800;
@@ -216,7 +220,7 @@
       display: none;
     }
 
-    .game-view.active {
+    body.game-started .game-view {
       display: block;
     }
 
@@ -361,7 +365,7 @@
       backdrop-filter: blur(8px);
     }
 
-    .records-panel.visible {
+    body.game-started .records-panel {
       display: block;
     }
 
@@ -486,4 +490,411 @@
       opacity: 0.9;
       cursor: crosshair;
       user-select: none;
-      filter: drop-shadow(0 8px 16px rgba(0, 0
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+      transition: transform 0.16s ease, opacity 0.16s ease;
+      animation: lleazasCookieFloat 4.2s ease-in-out infinite;
+    }
+
+    body.game-started .lleazas-holiday-cookie {
+      display: block;
+    }
+
+    .lleazas-holiday-cookie:hover {
+      transform: scale(1.12);
+      opacity: 1;
+    }
+
+    .lleazas-holiday-cookie.lleazas-popping {
+      transform: scale(0.1);
+      opacity: 0;
+    }
+
+    @keyframes lleazasCookieFloat {
+      0%, 100% {
+        margin-top: 0px;
+      }
+      50% {
+        margin-top: -8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Reaksiyon Testi</span>
+      </div>
+
+      <div class="color-picker" role="group" aria-label="Renk seçimi">
+        <span class="color-label">Renk:</span>
+        <button type="button" class="color-btn" data-color="red" onclick="renkSec('red', this)">
+          <span class="swatch swatch-red"></span> Kırmızı
+        </button>
+        <button type="button" class="color-btn" data-color="blue" onclick="renkSec('blue', this)">
+          <span class="swatch swatch-blue"></span> Mavi
+        </button>
+        <button type="button" class="color-btn active" data-color="yellow" onclick="renkSec('yellow', this)">
+          <span class="swatch swatch-yellow"></span> Sarı
+        </button>
+        <button type="button" class="color-btn" data-color="green" onclick="renkSec('green', this)">
+          <span class="swatch swatch-green"></span> Yeşil
+        </button>
+      </div>
+    </header>
+
+    <!-- İsim ve Şifre Kayıt / Giriş Ekranı -->
+    <section id="loginView" class="login-box">
+      <div>
+        <h1 class="login-title">Kayıt Ol ve Başla</h1>
+        <p class="login-sub">İsmini yaz (şifre koymak istersen yazabilirsin, istemezsen boş bırakabilirsin). Kaydın ve rekorların sayfaya çık-gir yapınca kalır.</p>
+      </div>
+
+      <div class="field-group">
+        <label for="nickInput" class="field-label">İsim</label>
+        <input id="nickInput" type="text" maxlength="20" class="text-input" placeholder="İsmini yaz" autocomplete="off">
+      </div>
+
+      <div class="field-group">
+        <label for="passInput" class="field-label">Şifre (isteğe bağlı)</label>
+        <input id="passInput" type="password" maxlength="24" class="text-input" placeholder="İstersen şifre yaz, istemezsen boş bırak" autocomplete="off">
+      </div>
+
+      <div id="loginError" class="error-msg"></div>
+
+      <button type="button" class="start-btn" onclick="girisYap()">Kaydol ve Oyuna Geç</button>
+    </section>
+
+    <!-- Oyun Ekranı -->
+    <div id="gameView" class="game-view">
+      <div class="player-bar">
+        <span>Oyuncu: <strong id="currentNickDisplay" class="pill-accent">-</strong></span>
+        <button type="button" class="mini-btn" onclick="cikisYap()">İsim Değiştir</button>
+      </div>
+
+      <section id="arena" class="arena state-idle" onclick="alanTiklandi()" role="button" tabindex="0">
+        <span id="badge" class="badge">Hazır</span>
+        <h2 id="title" class="arena-title">Reaksiyon Testi</h2>
+        <div id="msDisplay" class="arena-ms">0 ms</div>
+        <p id="sub" class="arena-sub">Başlamak için alana tıkla. Ekran seçili renge döndüğünde olabildiğince hızlı bas.</p>
+      </section>
+
+      <div class="footer-note">
+        <span>Aktif renk: <span id="activeColorName" class="pill-accent">Sarı</span></span>
+        <span>Erken basarsan tur sıfırlanır</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sağ Alt Sıralama Kutusu -->
+  <aside id="recordsPanel" class="records-panel" aria-label="Sıralama">
+    <div class="records-header">
+      <span class="records-title">Sıralama</span>
+      <button type="button" class="mini-btn" onclick="rekorlariTemizle()">Sıfırla</button>
+    </div>
+    <ul id="recordsList" class="records-list"></ul>
+  </aside>
+
+  <div class="lleazas-spotlight-box" id="lleazasSpotlightBox" aria-hidden="true">
+    <span class="lleazas-base-text">LLEAZAS</span>
+    <span class="lleazas-lit-text">LLEAZAS</span>
+  </div>
+
+  <div class="lleazas-holiday-cookie" data-spawn="left-top" title="Tıkla!">🍪</div>
+  <div class="lleazas-holiday-cookie" data-spawn="left-bottom" title="Tıkla!">🎄</div>
+  <div class="lleazas-holiday-cookie" data-spawn="right-top" title="Tıkla!">🍪</div>
+  <div class="lleazas-holiday-cookie" data-spawn="right-bottom" title="Tıkla!">❄️</div>
+
+  <script>
+    window.sfx = (() => {
+      let enabled = true;
+      let ctx = null;
+
+      function tone(freq, duration, type = "sine", vol = 0.08, delay = 0) {
+        if (!enabled) return;
+        try {
+          if (!ctx) {
+            ctx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          const t = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + duration);
+        } catch (_) {}
+      }
+
+      return {
+        start: () => tone(320, 0.08, "triangle", 0.07),
+        go: () => {
+          tone(660, 0.07, "sine", 0.09, 0);
+          tone(880, 0.11, "sine", 0.09, 0.05);
+        },
+        early: () => {
+          tone(210, 0.14, "sawtooth", 0.07, 0);
+          tone(150, 0.18, "sawtooth", 0.07, 0.1);
+        },
+        win: () => {
+          tone(587, 0.08, "triangle", 0.08, 0);
+          tone(784, 0.12, "triangle", 0.08, 0.07);
+        },
+        pop: () => tone(520 + Math.random() * 180, 0.07, "sine", 0.08)
+      };
+    })();
+
+    const RENKLER = {
+      red: {
+        ad: "Kırmızı",
+        hex: "#ef4444",
+        text: "#ffffff",
+        soft: "rgba(239, 68, 68, 0.16)",
+        glow: "rgba(239, 68, 68, 0.34)"
+      },
+      blue: {
+        ad: "Mavi",
+        hex: "#3b82f6",
+        text: "#ffffff",
+        soft: "rgba(59, 130, 246, 0.16)",
+        glow: "rgba(59, 130, 246, 0.34)"
+      },
+      yellow: {
+        ad: "Sarı",
+        hex: "#eab308",
+        text: "#09090b",
+        soft: "rgba(234, 179, 8, 0.16)",
+        glow: "rgba(234, 179, 8, 0.34)"
+      },
+      green: {
+        ad: "Yeşil",
+        hex: "#22c55e",
+        text: "#09090b",
+        soft: "rgba(34, 197, 94, 0.16)",
+        glow: "rgba(34, 197, 94, 0.34)"
+      }
+    };
+
+    const RECORDS_KEY = "lleazas_reaction_records_v1";
+    const USERS_KEY = "lleazas_reaction_users_v1";
+
+    let seciliRenk = "yellow";
+    let durum = "idle";
+    let beklemeZamanlayici = null;
+    let baslangicZamani = 0;
+    let aktifOyuncu = null;
+
+    const root = document.documentElement;
+    const nickInput = document.getElementById("nickInput");
+    const passInput = document.getElementById("passInput");
+    const loginError = document.getElementById("loginError");
+    const currentNickDisplay = document.getElementById("currentNickDisplay");
+    const recordsList = document.getElementById("recordsList");
+    const arena = document.getElementById("arena");
+    const badge = document.getElementById("badge");
+    const title = document.getElementById("title");
+    const msDisplay = document.getElementById("msDisplay");
+    const sub = document.getElementById("sub");
+    const activeColorName = document.getElementById("activeColorName");
+
+    function kullanicilariOku() {
+      try {
+        const ham = localStorage.getItem(USERS_KEY);
+        const veri = ham ? JSON.parse(ham) : {};
+        return veri && typeof veri === "object" ? veri : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function kullanicilariYaz(uyeler) {
+      try {
+        localStorage.setItem(USERS_KEY, JSON.stringify(uyeler));
+      } catch (_) {}
+    }
+
+    function renkTemasiUygula(renkKey) {
+      const veri = RENKLER[renkKey];
+      if (!veri) return;
+      root.style.setProperty("--accent", veri.hex);
+      root.style.setProperty("--accent-text", veri.text);
+      root.style.setProperty("--accent-soft", veri.soft);
+      root.style.setProperty("--accent-glow", veri.glow);
+      activeColorName.textContent = veri.ad;
+    }
+
+    function girisTemasiUygula() {
+      root.style.setProperty("--accent", "#ffffff");
+      root.style.setProperty("--accent-text", "#09090b");
+      root.style.setProperty("--accent-soft", "rgba(255, 255, 255, 0.12)");
+      root.style.setProperty("--accent-glow", "rgba(255, 255, 255, 0.25)");
+    }
+
+    function oyunaGir(isim) {
+      aktifOyuncu = { isim };
+      currentNickDisplay.textContent = isim;
+      document.body.classList.add("game-started");
+      renkTemasiUygula(seciliRenk);
+      rekorlariCiz();
+      if (typeof window.konumlandirEmojiler === "function") {
+        window.konumlandirEmojiler();
+      }
+    }
+
+    function girisYap() {
+      const isim = nickInput.value.trim();
+      const sifre = passInput.value;
+
+      if (!isim) {
+        loginError.textContent = "Lütfen bir isim yaz.";
+        nickInput.focus();
+        return;
+      }
+
+      const uyeler = kullanicilariOku();
+      const anahtar = isim.toLowerCase();
+      const mevcut = uyeler[anahtar];
+
+      if (mevcut && mevcut.sifre && sifre !== mevcut.sifre) {
+        loginError.textContent = "Bu isim için şifre yanlış.";
+        passInput.focus();
+        return;
+      }
+
+      if (!mevcut) {
+        uyeler[anahtar] = { isim, sifre };
+        kullanicilariYaz(uyeler);
+      } else if (sifre && !mevcut.sifre) {
+        uyeler[anahtar].sifre = sifre;
+        kullanicilariYaz(uyeler);
+      }
+
+      loginError.textContent = "";
+      oyunaGir(mevcut ? mevcut.isim : isim);
+      window.sfx.start();
+    }
+
+    function cikisYap() {
+      clearTimeout(beklemeZamanlayici);
+      durumuAyarla("idle");
+      aktifOyuncu = null;
+      passInput.value = "";
+      document.body.classList.remove("game-started");
+      girisTemasiUygula();
+    }
+
+    function rekorlariOku() {
+      try {
+        const ham = localStorage.getItem(RECORDS_KEY);
+        const dizi = ham ? JSON.parse(ham) : [];
+        return Array.isArray(dizi) ? dizi : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function rekorKaydet(isim, ms) {
+      const liste = rekorlariOku();
+      const anahtar = isim.toLowerCase();
+      const mevcutIdx = liste.findIndex((item) => item.nick.toLowerCase() === anahtar);
+
+      if (mevcutIdx >= 0) {
+        if (ms < liste[mevcutIdx].ms) {
+          liste[mevcutIdx].ms = ms;
+          liste[mevcutIdx].nick = isim;
+        }
+      } else {
+        liste.push({ nick: isim, ms });
+      }
+
+      liste.sort((a, b) => a.ms - b.ms);
+      const ilkOn = liste.slice(0, 10);
+      try {
+        localStorage.setItem(RECORDS_KEY, JSON.stringify(ilkOn));
+      } catch (_) {}
+      rekorlariCiz();
+    }
+
+    function rekorlariTemizle() {
+      try {
+        localStorage.removeItem(RECORDS_KEY);
+      } catch (_) {}
+      rekorlariCiz();
+    }
+
+    function rekorlariCiz() {
+      const liste = rekorlariOku();
+      recordsList.innerHTML = "";
+
+      if (!liste.length) {
+        const bos = document.createElement("li");
+        bos.className = "records-empty";
+        bos.textContent = "Henüz sıralama yok. İlk süreyi yap!";
+        recordsList.appendChild(bos);
+        return;
+      }
+
+      liste.forEach((kayit, idx) => {
+        const li = document.createElement("li");
+        li.className = "record-item";
+
+        const sol = document.createElement("span");
+        sol.className = "record-rank-nick";
+        sol.textContent = `${idx + 1}. ${kayit.nick}`;
+
+        const sag = document.createElement("span");
+        sag.className = "record-ms";
+        sag.textContent = `${kayit.ms} ms`;
+
+        li.appendChild(sol);
+        li.appendChild(sag);
+        recordsList.appendChild(li);
+      });
+    }
+
+    function renkSec(renkKey, butonEl) {
+      const veri = RENKLER[renkKey];
+      if (!veri) return;
+
+      seciliRenk = renkKey;
+      renkTemasiUygula(renkKey);
+
+      document.querySelectorAll(".color-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn === butonEl);
+      });
+
+      if (durum === "ready") {
+        arena.style.backgroundColor = veri.hex;
+        arena.style.color = veri.text;
+      }
+    }
+
+    function durumuAyarla(yeniDurum) {
+      durum = yeniDurum;
+      arena.className = "arena state-" + yeniDurum;
+      arena.style.backgroundColor = "";
+      arena.style.color = "";
+      msDisplay.style.display = "none";
+
+      const renkAdi = RENKLER[seciliRenk].ad;
+
+      if (yeniDurum === "waiting") {
+        badge.textContent = "Bekle";
+        title.textContent = "Rengi Bekle...";
+        sub.textContent = "Alan " + renkAdi + " renge dönene kadar basma.";
+      } else if (yeniDurum === "ready") {
+        badge.textContent = "Şimdi";
+        title.textContent = "ŞİMDİ BAS!";
+        sub.textContent = "Hemen tıkla ve milisaniyeni gör.";
+        arena.style.backgroundColor = RENKLER[seciliRenk].hex;
+        arena.style.color = RENKLER[seciliRenk].text;
+        window.sfx.go();
+      } else if (yeniDurum === "result") {
