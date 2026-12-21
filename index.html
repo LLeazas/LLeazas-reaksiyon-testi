@@ -133,4 +133,161 @@
       border-radius: 50%;
     }
 
-    
+    .swatch-red { background: #ef4444; }
+    .swatch-blue { background: #3b82f6; }
+    .swatch-yellow { background: #eab308; }
+    .swatch-green { background: #22c55e; }
+
+    /* Kayıt / Giriş Ekranı */
+    .login-box {
+      margin-top: 24px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-soft);
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    body.game-started .login-box {
+      display: none;
+    }
+
+    .login-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .login-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .start-btn {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .error-msg {
+      font-size: 13px;
+      color: #f87171;
+      min-height: 18px;
+    }
+
+    /* Oyun Ekranı */
+    .game-view {
+      display: none;
+    }
+
+    body.game-started .game-view {
+      display: block;
+    }
+
+    .player-bar {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mini-btn {
+      background: var(--bg-card-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .arena {
+      margin-top: 16px;
+      min-height: 310px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 24px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .arena:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .arena.state-waiting {
+      background: #17171c;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .arena.state-ready {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: 0 0 40px var(--accent-glow);
+    }
+
+    .arena.state-early {
+      background: #271215;
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      
