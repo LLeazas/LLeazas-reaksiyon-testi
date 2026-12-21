@@ -372,4 +372,842 @@
       justify-content: space-between;
       align-items: center;
       font-size: 13px;
-      color: var(--text-
+      color: var(--text-muted);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-accent {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Sağ Alt Sıralama Kutusu */
+    .records-panel {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 270px;
+      max-width: calc(100vw - 36px);
+      background: rgba(17, 17, 21, 0.95);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+      z-index: 30;
+      display: none;
+      backdrop-filter: blur(8px);
+    }
+
+    body.game-started .records-panel {
+      display: block;
+    }
+
+    .records-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .records-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .records-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .record-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bg-card-soft);
+    }
+
+    .record-rank-nick {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .record-ms {
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .records-empty {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 6px 2px;
+    }
+
+    /* LLEAZAS Spotlight */
+    .lleazas-spotlight-box {
+      position: relative;
+      width: 100%;
+      max-width: 1240px;
+      margin: 56px auto 24px auto;
+      padding: 48px 24px;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      user-select: none;
+      --lx: -9999px;
+      --ly: -9999px;
+      --l-alpha: 0;
+    }
+
+    .lleazas-base-text {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(4.8rem, 15vw, 10.5rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      line-height: 1.05;
+      color: rgba(255, 255, 255, 0.03);
+      pointer-events: none;
+    }
+
+    .lleazas-lit-text {
+      position: absolute;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(4.8rem, 15vw, 10.5rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
+      opacity: var(--l-alpha);
+      -webkit-mask-image: radial-gradient(
+        circle 175px at var(--lx) var(--ly),
+        #000 0%,
+        rgba(0, 0, 0, 0.8) 45%,
+        transparent 100%
+      );
+      mask-image: radial-gradient(
+        circle 175px at var(--lx) var(--ly),
+        #000 0%,
+        rgba(0, 0, 0, 0.8) 45%,
+        transparent 100%
+      );
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+
+    /* Girişten sonra görünür olan 2x boyutunda tıklanabilir yılbaşı öğeleri */
+    .lleazas-holiday-cookie {
+      display: none;
+      position: fixed;
+      z-index: 20;
+      font-size: clamp(2.7rem, 4.4vw, 4.2rem);
+      line-height: 1;
+      opacity: 0.9;
+      cursor: crosshair;
+      user-select: none;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+      transition: transform 0.16s ease, opacity 0.16s ease;
+      animation: lleazasCookieFloat 4.2s ease-in-out infinite;
+    }
+
+    body.game-started .lleazas-holiday-cookie {
+      display: block;
+    }
+
+    .lleazas-holiday-cookie:hover {
+      transform: scale(1.12);
+      opacity: 1;
+    }
+
+    .lleazas-holiday-cookie.lleazas-popping {
+      transform: scale(0.1);
+      opacity: 0;
+    }
+
+    @keyframes lleazasCookieFloat {
+      0%, 100% {
+        margin-top: 0px;
+      }
+      50% {
+        margin-top: -8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Reaksiyon Testi</span>
+      </div>
+
+      <div class="color-picker" role="group" aria-label="Renk seçimi">
+        <span class="color-label">Renk:</span>
+        <button type="button" class="color-btn" data-color="red" onclick="renkSec('red', this)">
+          <span class="swatch swatch-red"></span> Kırmızı
+        </button>
+        <button type="button" class="color-btn" data-color="blue" onclick="renkSec('blue', this)">
+          <span class="swatch swatch-blue"></span> Mavi
+        </button>
+        <button type="button" class="color-btn active" data-color="yellow" onclick="renkSec('yellow', this)">
+          <span class="swatch swatch-yellow"></span> Sarı
+        </button>
+        <button type="button" class="color-btn" data-color="green" onclick="renkSec('green', this)">
+          <span class="swatch swatch-green"></span> Yeşil
+        </button>
+      </div>
+    </header>
+
+    <!-- İsim ve Şifre Kayıt / Giriş Ekranı -->
+    <section id="loginView" class="login-box">
+      <div>
+        <h1 class="login-title">Kayıt Ol ve Başla</h1>
+        <p class="login-sub">İsmini ve şifreni yazarak kaydol veya giriş yap. Kaydın ve rekorların sayfaya çık-gir yapınca kalır.</p>
+      </div>
+
+      <div class="field-group">
+        <label for="nickInput" class="field-label">İsim</label>
+        <input id="nickInput" type="text" maxlength="20" class="text-input" placeholder="İsmini yaz" autocomplete="off">
+        <div id="loginError" class="error-msg" role="alert"></div>
+      </div>
+
+      <div class="field-group">
+        <label for="passInput" class="field-label">Şifre</label>
+        <input id="passInput" type="password" maxlength="24" class="text-input" placeholder="Şifreni yaz" autocomplete="off">
+      </div>
+
+      <button type="button" id="startGameBtn" class="start-btn">Kaydol ve Oyuna Geç</button>
+    </section>
+
+    <!-- Oyun Ekranı -->
+    <div id="gameView" class="game-view">
+      <div class="player-bar">
+        <span>Oyuncu: <strong id="currentNickDisplay" class="pill-accent">-</strong></span>
+        <button type="button" id="changeNameBtn" class="mini-btn">İsim Değiştir</button>
+      </div>
+
+      <section id="arena" class="arena state-idle" role="button" tabindex="0">
+        <span id="badge" class="badge">Hazır</span>
+        <h2 id="title" class="arena-title">Reaksiyon Testi</h2>
+        <div id="msDisplay" class="arena-ms">0 ms</div>
+        <p id="sub" class="arena-sub">Başlamak için alana tıkla. Ekran seçili renge döndüğünde olabildiğince hızlı bas.</p>
+      </section>
+
+      <div class="footer-note">
+        <span>Aktif renk: <span id="activeColorName" class="pill-accent">Sarı</span></span>
+        <span>Erken basarsan tur sıfırlanır</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sağ Alt Sıralama Kutusu -->
+  <aside id="recordsPanel" class="records-panel" aria-label="Sıralama">
+    <div class="records-header">
+      <span class="records-title">Sıralama</span>
+      <button type="button" id="resetRecordsBtn" class="mini-btn">Sıfırla</button>
+    </div>
+    <ul id="recordsList" class="records-list"></ul>
+  </aside>
+
+  <div class="lleazas-spotlight-box" id="lleazasSpotlightBox" aria-hidden="true">
+    <span class="lleazas-base-text">LLEAZAS</span>
+    <span class="lleazas-lit-text">LLEAZAS</span>
+  </div>
+
+  <div class="lleazas-holiday-cookie" data-spawn="left-top" title="Tıkla!">🍪</div>
+  <div class="lleazas-holiday-cookie" data-spawn="left-bottom" title="Tıkla!">🎄</div>
+  <div class="lleazas-holiday-cookie" data-spawn="right-top" title="Tıkla!">🍪</div>
+  <div class="lleazas-holiday-cookie" data-spawn="right-bottom" title="Tıkla!">❄️</div>
+
+  <script>
+    window.sfx = (() => {
+      let enabled = true;
+      let ctx = null;
+
+      function tone(freq, duration, type = "sine", vol = 0.08, delay = 0) {
+        if (!enabled) return;
+        try {
+          if (!ctx) {
+            ctx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          const t = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + duration);
+        } catch (_) {}
+      }
+
+      return {
+        start: () => tone(320, 0.08, "triangle", 0.07),
+        go: () => {
+          tone(660, 0.07, "sine", 0.09, 0);
+          tone(880, 0.11, "sine", 0.09, 0.05);
+        },
+        early: () => {
+          tone(210, 0.14, "sawtooth", 0.07, 0);
+          tone(150, 0.18, "sawtooth", 0.07, 0.1);
+        },
+        win: () => {
+          tone(587, 0.08, "triangle", 0.08, 0);
+          tone(784, 0.12, "triangle", 0.08, 0.07);
+        },
+        pop: () => tone(520 + Math.random() * 180, 0.07, "sine", 0.08)
+      };
+    })();
+
+    const RENKLER = {
+      red: {
+        ad: "Kırmızı",
+        hex: "#ef4444",
+        text: "#ffffff",
+        soft: "rgba(239, 68, 68, 0.16)",
+        glow: "rgba(239, 68, 68, 0.34)"
+      },
+      blue: {
+        ad: "Mavi",
+        hex: "#3b82f6",
+        text: "#ffffff",
+        soft: "rgba(59, 130, 246, 0.16)",
+        glow: "rgba(59, 130, 246, 0.34)"
+      },
+      yellow: {
+        ad: "Sarı",
+        hex: "#eab308",
+        text: "#09090b",
+        soft: "rgba(234, 179, 8, 0.16)",
+        glow: "rgba(234, 179, 8, 0.34)"
+      },
+      green: {
+        ad: "Yeşil",
+        hex: "#22c55e",
+        text: "#09090b",
+        soft: "rgba(34, 197, 94, 0.16)",
+        glow: "rgba(34, 197, 94, 0.34)"
+      }
+    };
+
+    const RECORDS_KEY = "lleazas_reaction_records_v1";
+    const USERS_KEY = "lleazas_reaction_users_v1";
+    const hafizaYedek = {};
+
+    let seciliRenk = "yellow";
+    let durum = "idle";
+    let beklemeZamanlayici = null;
+    let baslangicZamani = 0;
+    let aktifOyuncu = null;
+
+    const root = document.documentElement;
+    const nickInput = document.getElementById("nickInput");
+    const passInput = document.getElementById("passInput");
+    const loginError = document.getElementById("loginError");
+    const startGameBtn = document.getElementById("startGameBtn");
+    const changeNameBtn = document.getElementById("changeNameBtn");
+    const resetRecordsBtn = document.getElementById("resetRecordsBtn");
+    const currentNickDisplay = document.getElementById("currentNickDisplay");
+    const recordsList = document.getElementById("recordsList");
+    const arena = document.getElementById("arena");
+    const badge = document.getElementById("badge");
+    const title = document.getElementById("title");
+    const msDisplay = document.getElementById("msDisplay");
+    const sub = document.getElementById("sub");
+    const activeColorName = document.getElementById("activeColorName");
+
+    function hataGoster(mesaj) {
+      if (!loginError) return;
+      loginError.innerHTML = "";
+      const ikon = document.createElement("span");
+      ikon.className = "error-badge";
+      ikon.setAttribute("aria-hidden", "true");
+      ikon.textContent = "!";
+
+      const metin = document.createElement("span");
+      metin.textContent = mesaj;
+
+      loginError.appendChild(ikon);
+      loginError.appendChild(metin);
+      loginError.classList.add("visible");
+      if (nickInput) nickInput.classList.add("input-error");
+    }
+
+    function hataTemizle() {
+      if (loginError) {
+        loginError.innerHTML = "";
+        loginError.classList.remove("visible");
+      }
+      if (nickInput) nickInput.classList.remove("input-error");
+    }
+
+    function storageOku(key, fallback) {
+      try {
+        if (window.localStorage) {
+          const raw = window.localStorage.getItem(key);
+          if (raw !== null && raw !== undefined) {
+            const parsed = JSON.parse(raw);
+            hafizaYedek[key] = parsed;
+            return parsed;
+          }
+        }
+      } catch (_) {}
+      return Object.prototype.hasOwnProperty.call(hafizaYedek, key) ? hafizaYedek[key] : fallback;
+    }
+
+    function storageYaz(key, val) {
+      hafizaYedek[key] = val;
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(key, JSON.stringify(val));
+        }
+      } catch (_) {}
+    }
+
+    function storageSil(key) {
+      delete hafizaYedek[key];
+      try {
+        if (window.localStorage) {
+          window.localStorage.removeItem(key);
+        }
+      } catch (_) {}
+    }
+
+    function kullanicilariOku() {
+      const veri = storageOku(USERS_KEY, {});
+      return veri && typeof veri === "object" ? veri : {};
+    }
+
+    function kullanicilariYaz(uyeler) {
+      storageYaz(USERS_KEY, uyeler);
+    }
+
+    function renkTemasiUygula(renkKey) {
+      const veri = RENKLER[renkKey];
+      if (!veri) return;
+      root.style.setProperty("--accent", veri.hex);
+      root.style.setProperty("--accent-text", veri.text);
+      root.style.setProperty("--accent-soft", veri.soft);
+      root.style.setProperty("--accent-glow", veri.glow);
+      if (activeColorName) activeColorName.textContent = veri.ad;
+    }
+
+    function girisTemasiUygula() {
+      root.style.setProperty("--accent", "#ffffff");
+      root.style.setProperty("--accent-text", "#09090b");
+      root.style.setProperty("--accent-soft", "rgba(255, 255, 255, 0.12)");
+      root.style.setProperty("--accent-glow", "rgba(255, 255, 255, 0.25)");
+    }
+
+    function oyunaGir(isim) {
+      aktifOyuncu = { isim };
+      if (currentNickDisplay) currentNickDisplay.textContent = isim;
+      document.body.classList.add("game-started");
+      renkTemasiUygula(seciliRenk);
+      rekorlariCiz();
+      if (typeof window.konumlandirEmojiler === "function") {
+        window.konumlandirEmojiler();
+      }
+    }
+
+    function girisYap() {
+      const isim = nickInput ? nickInput.value.trim() : "";
+      const sifre = passInput ? passInput.value : "";
+
+      if (!isim || !sifre) {
+        hataGoster("Bu isim önceden alınmış");
+        if (!isim && nickInput) nickInput.focus();
+        else if (!sifre && passInput) passInput.focus();
+        return;
+      }
+
+      const uyeler = kullanicilariOku();
+      const anahtar = isim.toLowerCase();
+      const mevcut = uyeler[anahtar];
+
+      if (mevcut) {
+        if (mevcut.sifre === sifre) {
+          hataTemizle();
+          oyunaGir(mevcut.isim);
+          try {
+            window.sfx.start();
+          } catch (_) {}
+          return;
+        }
+        hataGoster("Bu isim önceden alınmış");
+        if (nickInput) nickInput.focus();
+        return;
+      }
+
+      uyeler[anahtar] = { isim, sifre };
+      kullanicilariYaz(uyeler);
+
+      hataTemizle();
+      oyunaGir(isim);
+      try {
+        window.sfx.start();
+      } catch (_) {}
+    }
+
+    function cikisYap() {
+      clearTimeout(beklemeZamanlayici);
+      durumuAyarla("idle");
+      aktifOyuncu = null;
+      if (passInput) passInput.value = "";
+      hataTemizle();
+      document.body.classList.remove("game-started");
+      girisTemasiUygula();
+    }
+
+    function rekorlariOku() {
+      const dizi = storageOku(RECORDS_KEY, []);
+      return Array.isArray(dizi) ? dizi : [];
+    }
+
+    function rekorKaydet(isim, ms) {
+      const liste = rekorlariOku();
+      const anahtar = isim.toLowerCase();
+      const mevcutIdx = liste.findIndex((item) => item.nick.toLowerCase() === anahtar);
+
+      if (mevcutIdx >= 0) {
+        if (ms < liste[mevcutIdx].ms) {
+          liste[mevcutIdx].ms = ms;
+          liste[mevcutIdx].nick = isim;
+        }
+      } else {
+        liste.push({ nick: isim, ms });
+      }
+
+      liste.sort((a, b) => a.ms - b.ms);
+      const ilkOn = liste.slice(0, 10);
+      storageYaz(RECORDS_KEY, ilkOn);
+      rekorlariCiz();
+    }
+
+    function rekorlariTemizle() {
+      storageSil(RECORDS_KEY);
+      rekorlariCiz();
+    }
+
+    function rekorlariCiz() {
+      if (!recordsList) return;
+      const liste = rekorlariOku();
+      recordsList.innerHTML = "";
+
+      if (!liste.length) {
+        const bos = document.createElement("li");
+        bos.className = "records-empty";
+        bos.textContent = "Henüz sıralama yok. İlk süreyi yap!";
+        recordsList.appendChild(bos);
+        return;
+      }
+
+      liste.forEach((kayit, idx) => {
+        const li = document.createElement("li");
+        li.className = "record-item";
+
+        const sol = document.createElement("span");
+        sol.className = "record-rank-nick";
+        sol.textContent = `${idx + 1}. ${kayit.nick}`;
+
+        const sag = document.createElement("span");
+        sag.className = "record-ms";
+        sag.textContent = `${kayit.ms} ms`;
+
+        li.appendChild(sol);
+        li.appendChild(sag);
+        recordsList.appendChild(li);
+      });
+    }
+
+    function renkSec(renkKey, butonEl) {
+      const veri = RENKLER[renkKey];
+      if (!veri) return;
+
+      seciliRenk = renkKey;
+      renkTemasiUygula(renkKey);
+
+      document.querySelectorAll(".color-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn === butonEl);
+      });
+
+      if (durum === "ready" && arena) {
+        arena.style.backgroundColor = veri.hex;
+        arena.style.color = veri.text;
+      }
+    }
+
+    function durumuAyarla(yeniDurum) {
+      durum = yeniDurum;
+      if (!arena) return;
+      arena.className = "arena state-" + yeniDurum;
+      arena.style.backgroundColor = "";
+      arena.style.color = "";
+      if (msDisplay) msDisplay.style.display = "none";
+
+      const renkAdi = RENKLER[seciliRenk].ad;
+
+      if (yeniDurum === "waiting") {
+        badge.textContent = "Bekle";
+        title.textContent = "Rengi Bekle...";
+        sub.textContent = "Alan " + renkAdi + " renge dönene kadar basma.";
+      } else if (yeniDurum === "ready") {
+        badge.textContent = "Şimdi";
+        title.textContent = "ŞİMDİ BAS!";
+        sub.textContent = "Hemen tıkla ve milisaniyeni gör.";
+        arena.style.backgroundColor = RENKLER[seciliRenk].hex;
+        arena.style.color = RENKLER[seciliRenk].text;
+        try {
+          window.sfx.go();
+        } catch (_) {}
+      } else if (yeniDurum === "result") {
+        badge.textContent = "Tamamlandı";
+        title.textContent = "Reaksiyon Süren";
+        if (msDisplay) msDisplay.style.display = "block";
+        sub.textContent = "Tekrar denemek için alana tıkla.";
+      } else if (yeniDurum === "early") {
+        badge.textContent = "Erken Bastın";
+        title.textContent = "VAAAY BABA VAAAY";
+        sub.textContent = "Tahmin etmek yok. Tekrar başlamak için alana tıkla.";
+        try {
+          window.sfx.early();
+        } catch (_) {}
+      }
+    }
+
+    function testiBaslat() {
+      clearTimeout(beklemeZamanlayici);
+      durumuAyarla("waiting");
+      try {
+        window.sfx.start();
+      } catch (_) {}
+      const gecikmeMs = Math.floor(Math.random() * 2800) + 1200;
+      beklemeZamanlayici = setTimeout(() => {
+        baslangicZamani = performance.now();
+        durumuAyarla("ready");
+      }, gecikmeMs);
+    }
+
+    function alanTiklandi() {
+      if (!aktifOyuncu) return;
+
+      if (durum === "idle" || durum === "result" || durum === "early") {
+        testiBaslat();
+      } else if (durum === "waiting") {
+        clearTimeout(beklemeZamanlayici);
+        durumuAyarla("early");
+      } else if (durum === "ready") {
+        const gecenSure = Math.round(performance.now() - baslangicZamani);
+        if (msDisplay) msDisplay.textContent = gecenSure + " ms";
+        durumuAyarla("result");
+        try {
+          window.sfx.win();
+        } catch (_) {}
+        rekorKaydet(aktifOyuncu.isim, gecenSure);
+      }
+    }
+
+    if (arena) {
+      arena.addEventListener("click", alanTiklandi);
+      arena.addEventListener("keydown", (e) => {
+        if (e.key === " " || e.key === "Enter") {
+          e.preventDefault();
+          alanTiklandi();
+        }
+      });
+    }
+
+    if (startGameBtn) {
+      startGameBtn.addEventListener("click", girisYap);
+    }
+    if (changeNameBtn) {
+      changeNameBtn.addEventListener("click", cikisYap);
+    }
+    if (resetRecordsBtn) {
+      resetRecordsBtn.addEventListener("click", rekorlariTemizle);
+    }
+
+    if (nickInput) {
+      nickInput.addEventListener("input", () => {
+        if (loginError && loginError.classList.contains("visible")) {
+          hataTemizle();
+        }
+      });
+      nickInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          girisYap();
+        }
+      });
+    }
+
+    if (passInput) {
+      passInput.addEventListener("input", () => {
+        if (loginError && loginError.classList.contains("visible")) {
+          hataTemizle();
+        }
+      });
+      passInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          girisYap();
+        }
+      });
+    }
+
+    (function () {
+      const box = document.getElementById("lleazasSpotlightBox");
+      if (!box) return;
+
+      function moveLight(clientX, clientY) {
+        const rect = box.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        box.style.setProperty("--lx", `${x}px`);
+        box.style.setProperty("--ly", `${y}px`);
+        box.style.setProperty("--l-alpha", "1");
+      }
+
+      box.addEventListener("pointermove", (e) => {
+        moveLight(e.clientX, e.clientY);
+      });
+
+      box.addEventListener("pointerdown", (e) => {
+        moveLight(e.clientX, e.clientY);
+      });
+
+      box.addEventListener("pointerleave", () => {
+        box.style.setProperty("--l-alpha", "0");
+      });
+    })();
+
+    (function () {
+      const cookies = Array.from(document.querySelectorAll(".lleazas-holiday-cookie"));
+      if (!cookies.length) return;
+
+      function overlapsRect(x, y, size, rect, padding) {
+        if (!rect) return false;
+        return (
+          x + size + padding > rect.left &&
+          x - padding < rect.right &&
+          y + size + padding > rect.top &&
+          y - padding < rect.bottom
+        );
+      }
+
+      function getForbiddenRects() {
+        const rects = [];
+        const spotlightBox = document.getElementById("lleazasSpotlightBox");
+        if (spotlightBox) rects.push(spotlightBox.getBoundingClientRect());
+
+        const gameCard =
+          document.querySelector("[class*='card'], [class*='box'], [class*='container'], [class*='panel'], main") ||
+          document.body.firstElementChild;
+
+        if (gameCard && gameCard !== spotlightBox) {
+          const r = gameCard.getBoundingClientRect();
+          if (r.width > 120 && r.height > 120) {
+            rects.push(r);
+          }
+        }
+        return rects;
+      }
+
+      function placeCookieRandomly(el, preferredZone) {
+        const size = Math.max(el.offsetWidth || 64, el.offsetHeight || 64);
+        const margin = 16;
+        const maxX = Math.max(margin, window.innerWidth - size - margin);
+        const maxY = Math.max(margin, window.innerHeight - size - margin);
+        const forbidden = getForbiddenRects();
+
+        let chosenX = margin;
+        let chosenY = margin;
+        let found = false;
+
+        for (let attempt = 0; attempt < 80; attempt++) {
+          let candidateX = margin + Math.random() * Math.max(1, maxX - margin);
+          let candidateY = margin + Math.random() * Math.max(1, maxY - margin);
+
+          if (preferredZone) {
+            const halfW = window.innerWidth * 0.45;
+            if (preferredZone.startsWith("left")) {
+              candidateX = margin + Math.random() * Math.max(1, Math.min(maxX, halfW) - margin);
+            } else if (preferredZone.startsWith("right")) {
+              const minRight = Math.max(margin, window.innerWidth * 0.55);
+              candidateX = minRight + Math.random() * Math.max(1, maxX - minRight);
+            }
+          }
+
+          const hitsForbidden = forbidden.some((r) => overlapsRect(candidateX, candidateY, size, r, 24));
+          if (!hitsForbidden) {
+            chosenX = candidateX;
+            chosenY = candidateY;
+            found = true;
+            break;
+          }
+        }
+
+        if (!found) {
+          chosenX = margin + Math.random() * Math.max(1, maxX - margin);
+          chosenY = Math.random() < 0.5 ? margin : maxY;
+        }
+
+        el.style.left = `${Math.round(chosenX)}px`;
+        el.style.top = `${Math.round(chosenY)}px`;
+      }
+
+      function initPositions() {
+        cookies.forEach((el) => {
+          placeCookieRandomly(el, el.dataset.spawn || null);
+        });
+      }
+
+      window.konumlandirEmojiler = initPositions;
+
+      cookies.forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          try {
+            window.sfx.pop();
+          } catch (_) {}
+          el.classList.add("lleazas-popping");
+          setTimeout(() => {
+            placeCookieRandomly(el, null);
+            el.classList.remove("lleazas-popping");
+          }, 140);
+        });
+      });
+
+      window.addEventListener("load", initPositions);
+      window.addEventListener("resize", initPositions);
+      initPositions();
+    })();
+  </script>
+</body>
+</html>
