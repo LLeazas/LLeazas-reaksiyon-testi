@@ -290,4 +290,338 @@
       letter-spacing: 0.08em;
       padding: 5px 12px;
       border-radius: 999px;
-      
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .arena.state-ready .badge {
+      background: rgba(0, 0, 0, 0.16);
+      color: var(--accent-text);
+    }
+
+    .arena-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .arena-ms {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 6px 0 10px;
+      display: none;
+    }
+
+    .arena.state-result .arena-ms {
+      display: block;
+      color: var(--accent);
+    }
+
+    .arena-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 440px;
+      line-height: 1.5;
+    }
+
+    .arena.state-ready .arena-sub {
+      color: rgba(9, 9, 11, 0.82);
+      font-weight: 500;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-accent {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Sağ Alt Sıralama Kutusu */
+    .records-panel {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 270px;
+      max-width: calc(100vw - 36px);
+      background: rgba(17, 17, 21, 0.95);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+      z-index: 30;
+      display: none;
+      backdrop-filter: blur(8px);
+    }
+
+    body.game-started .records-panel {
+      display: block;
+    }
+
+    .records-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .records-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .records-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .record-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bg-card-soft);
+    }
+
+    .record-rank-nick {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .record-ms {
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .records-empty {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 6px 2px;
+    }
+
+    /* LLEAZAS Spotlight */
+    .lleazas-spotlight-box {
+      position: relative;
+      width: 100%;
+      max-width: 1240px;
+      margin: 72px auto 40px auto;
+      padding: 56px 24px;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      user-select: none;
+      --lx: -9999px;
+      --ly: -9999px;
+      --l-alpha: 0;
+    }
+
+    .lleazas-base-text {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(4.8rem, 15vw, 10.5rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      line-height: 1.05;
+      color: rgba(255, 255, 255, 0.03);
+      pointer-events: none;
+    }
+
+    .lleazas-lit-text {
+      position: absolute;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: clamp(4.8rem, 15vw, 10.5rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
+      opacity: var(--l-alpha);
+      -webkit-mask-image: radial-gradient(
+        circle 175px at var(--lx) var(--ly),
+        #000 0%,
+        rgba(0, 0, 0, 0.8) 45%,
+        transparent 100%
+      );
+      mask-image: radial-gradient(
+        circle 175px at var(--lx) var(--ly),
+        #000 0%,
+        rgba(0, 0, 0, 0.8) 45%,
+        transparent 100%
+      );
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+    }
+
+    /* Girişten sonra görünür olan 2x boyutunda tıklanabilir yılbaşı öğeleri */
+    .lleazas-holiday-cookie {
+      display: none;
+      position: fixed;
+      z-index: 20;
+      font-size: clamp(2.7rem, 4.4vw, 4.2rem);
+      line-height: 1;
+      opacity: 0.9;
+      cursor: crosshair;
+      user-select: none;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.65));
+      transition: transform 0.16s ease, opacity 0.16s ease;
+      animation: lleazasCookieFloat 4.2s ease-in-out infinite;
+    }
+
+    body.game-started .lleazas-holiday-cookie {
+      display: block;
+    }
+
+    .lleazas-holiday-cookie:hover {
+      transform: scale(1.12);
+      opacity: 1;
+    }
+
+    .lleazas-holiday-cookie.lleazas-popping {
+      transform: scale(0.1);
+      opacity: 0;
+    }
+
+    @keyframes lleazasCookieFloat {
+      0%, 100% {
+        margin-top: 0px;
+      }
+      50% {
+        margin-top: -8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Reaksiyon Testi</span>
+      </div>
+
+      <div class="color-picker" role="group" aria-label="Renk seçimi">
+        <span class="color-label">Renk:</span>
+        <button type="button" class="color-btn" data-color="red" onclick="renkSec('red', this)">
+          <span class="swatch swatch-red"></span> Kırmızı
+        </button>
+        <button type="button" class="color-btn" data-color="blue" onclick="renkSec('blue', this)">
+          <span class="swatch swatch-blue"></span> Mavi
+        </button>
+        <button type="button" class="color-btn active" data-color="yellow" onclick="renkSec('yellow', this)">
+          <span class="swatch swatch-yellow"></span> Sarı
+        </button>
+        <button type="button" class="color-btn" data-color="green" onclick="renkSec('green', this)">
+          <span class="swatch swatch-green"></span> Yeşil
+        </button>
+      </div>
+    </header>
+
+    <!-- İsim ve Şifre Kayıt / Giriş Ekranı -->
+    <section id="loginView" class="login-box">
+      <div>
+        <h1 class="login-title">Kayıt Ol ve Başla</h1>
+        <p class="login-sub">İsmini yaz (şifre koymak istersen yazabilirsin, istemezsen boş bırakabilirsin). Kaydın ve rekorların sayfaya çık-gir yapınca kalır.</p>
+      </div>
+
+      <div class="field-group">
+        <label for="nickInput" class="field-label">İsim</label>
+        <input id="nickInput" type="text" maxlength="20" class="text-input" placeholder="İsmini yaz" autocomplete="off">
+      </div>
+
+      <div class="field-group">
+        <label for="passInput" class="field-label">Şifre (isteğe bağlı)</label>
+        <input id="passInput" type="password" maxlength="24" class="text-input" placeholder="İstersen şifre yaz, istemezsen boş bırak" autocomplete="off">
+      </div>
+
+      <div id="loginError" class="error-msg"></div>
+
+      <button type="button" id="startGameBtn" class="start-btn">Kaydol ve Oyuna Geç</button>
+    </section>
+
+    <!-- Oyun Ekranı -->
+    <div id="gameView" class="game-view">
+      <div class="player-bar">
+        <span>Oyuncu: <strong id="currentNickDisplay" class="pill-accent">-</strong></span>
+        <button type="button" id="changeNameBtn" class="mini-btn">İsim Değiştir</button>
+      </div>
+
+      <section id="arena" class="arena state-idle" role="button" tabindex="0">
+        <span id="badge" class="badge">Hazır</span>
+        <h2 id="title" class="arena-title">Reaksiyon Testi</h2>
+        <div id="msDisplay" class="arena-ms">0 ms</div>
+        <p id="sub" class="arena-sub">Başlamak için alana tıkla. Ekran seçili renge döndüğünde olabildiğince hızlı bas.</p>
+      </section>
+
+      <div class="footer-note">
+        <span>Aktif renk: <span id="activeColorName" class="pill-accent">Sarı</span></span>
+        <span>Erken basarsan tur sıfırlanır</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Sağ Alt Sıralama Kutusu -->
+  <aside id="recordsPanel" class="records-panel" aria-label="Sıralama">
+    <div class="records-header">
+      <span class="records-title">Sıralama</span>
+      <button type="button" id="resetRecordsBtn" class="mini-btn">Sıfırla</button>
+    </div>
+    <ul id="recordsList" class="records-list"></ul>
+  </aside>
+
+  <div class="lleazas-spotlight-box" id="lleazasSpotlightBox" aria-hidden="true">
+    <span class="lleazas-base-text">LLEAZAS</span>
+    <span class="lleazas-lit-text">LLEAZAS</span>
+  </div>
+
+  <div class="lleazas-holiday-cookie" data-spawn="left-top" title="Tıkla!">🍪</div>
+  <div class="lleazas-holiday-cookie" data-spawn="left-bottom" title="Tıkla!">🎄</div>
+  <div class="lleazas-holiday-cookie" data-spawn="right-top" title="Tıkla!">🍪</div>
+  <div class="lleazas-holiday-cookie" data-spawn="right-bottom" title="Tıkla!">❄️</div>
+
+  <script>
+    window.sfx = (() => {
+      let enabled = true;
+      let ctx = null;
+
+      function tone(freq, duration, type = "sine", vol = 0.08, delay = 0) {
+        if (!enabled) return;
+        try {
+          if (!ctx) {
+            ctx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          const t = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.
