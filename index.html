@@ -545,4 +545,28 @@
         margin-top: 0px;
       }
       50% {
-        margin-
+        margin-top: -8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Reaksiyon Testi</span>
+      </div>
+
+      <div class="color-picker" role="group" aria-label="Renk seçimi">
+        <span class="color-label">Renk:</span>
+        <button type="button" class="color-btn" data-color="red" onclick="renkSec('red', this)">
+          <span class="swatch swatch-red"></span> Kırmızı
+        </button>
+        <button type="button" class="color-btn" data-color="blue" onclick="renkSec('blue', this)">
+          <span class="swatch swatch-blue"></span> Mavi
+        </button>
+        <button type="button" class="color-btn active" data-color="yellow" onclick="renkSec('yellow', this)">
+          <span class="swatch swatch-yellow"></span> Sarı
+        </button>
+        
