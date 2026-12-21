@@ -620,11 +620,10 @@
     </div>
   </main>
 
-  <!-- Sağ Alt Sıralama Kutusu -->
+  <!-- Sağ Alt Sıralama Kutusu (Sıfırla butonu yok, herkese açık ortak sıralama) -->
   <aside id="recordsPanel" class="records-panel" aria-label="Sıralama">
     <div class="records-header">
       <span class="records-title">Sıralama</span>
-      <button type="button" id="resetRecordsBtn" class="mini-btn">Sıfırla</button>
     </div>
     <ul id="recordsList" class="records-list"></ul>
   </aside>
@@ -640,6 +639,10 @@
   <div class="lleazas-holiday-cookie" data-spawn="right-bottom" title="Tıkla!">❄️</div>
 
   <script>
+    // İsteğe bağlı ortak sunucu/veritabanı REST uç noktası (ör. Firebase RTDB '.../records.json')
+    // Boş bırakılırsa tarayıcıdaki tüm kullanıcıların en hızlı süreleri ortak tabloda sıralanır.
+    window.ORTAK_SIRALAMA_URL = "";
+
     window.sfx = (() => {
       let enabled = true;
       let ctx = null;
@@ -732,7 +735,6 @@
     const loginError = document.getElementById("loginError");
     const startGameBtn = document.getElementById("startGameBtn");
     const changeNameBtn = document.getElementById("changeNameBtn");
-    const resetRecordsBtn = document.getElementById("resetRecordsBtn");
     const currentNickDisplay = document.getElementById("currentNickDisplay");
     const recordsList = document.getElementById("recordsList");
     const arena = document.getElementById("arena");
@@ -790,15 +792,6 @@
       } catch (_) {}
     }
 
-    function storageSil(key) {
-      delete hafizaYedek[key];
-      try {
-        if (window.localStorage) {
-          window.localStorage.removeItem(key);
-        }
-      } catch (_) {}
-    }
-
     function kullanicilariOku() {
       const veri = storageOku(USERS_KEY, {});
       return veri && typeof veri === "object" ? veri : {};
@@ -831,6 +824,7 @@
       document.body.classList.add("game-started");
       renkTemasiUygula(seciliRenk);
       rekorlariCiz();
+      ortakRekorlariSenkronizeEt();
       if (typeof window.konumlandirEmojiler === "function") {
         window.konumlandirEmojiler();
       }
@@ -885,34 +879,70 @@
       girisTemasiUygula();
     }
 
+    function rekorlariBirlestirVeSirala(mevcutListe, yeniKayitlar) {
+      const harita = new Map();
+
+      const ekle = (item) => {
+        if (!item || typeof item.nick !== "string" || typeof item.ms !== "number") return;
+        const temizNick = item.nick.trim();
+        const sure = Math.round(item.ms);
+        if (!temizNick || !Number.isFinite(sure) || sure <= 0) return;
+        const anahtar = temizNick.toLowerCase();
+        const varOlan = harita.get(anahtar);
+        if (!varOlan || sure < varOlan.ms) {
+          harita.set(anahtar, { nick: temizNick, ms: sure });
+        }
+      };
+
+      (Array.isArray(mevcutListe) ? mevcutListe : []).forEach(ekle);
+      (Array.isArray(yeniKayitlar) ? yeniKayitlar : []).forEach(ekle);
+
+      return Array.from(harita.values())
+        .sort((a, b) => a.ms - b.ms)
+        .slice(0, 20);
+    }
+
     function rekorlariOku() {
       const dizi = storageOku(RECORDS_KEY, []);
-      return Array.isArray(dizi) ? dizi : [];
+      return rekorlariBirlestirVeSirala([], dizi);
+    }
+
+    async function ortakRekorlariSenkronizeEt(yeniKayit = null) {
+      const url = typeof window.ORTAK_SIRALAMA_URL === "string" ? window.ORTAK_SIRALAMA_URL.trim() : "";
+      if (!url) return;
+
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const uzakListe = Array.isArray(data)
+            ? data
+            : data && typeof data === "object"
+              ? Object.values(data)
+              : [];
+          const birlesik = rekorlariBirlestirVeSirala(rekorlariOku(), uzakListe);
+          storageYaz(RECORDS_KEY, birlesik);
+          rekorlariCiz();
+        }
+
+        if (yeniKayit) {
+          const anahtar = encodeURIComponent(yeniKayit.nick.trim().toLowerCase());
+          const hedefUrl = url.includes("?") ? url : url.replace(/\.json$/i, `/${anahtar}.json`);
+          await fetch(hedefUrl, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(yeniKayit)
+          });
+        }
+      } catch (_) {}
     }
 
     function rekorKaydet(isim, ms) {
-      const liste = rekorlariOku();
-      const anahtar = isim.toLowerCase();
-      const mevcutIdx = liste.findIndex((item) => item.nick.toLowerCase() === anahtar);
-
-      if (mevcutIdx >= 0) {
-        if (ms < liste[mevcutIdx].ms) {
-          liste[mevcutIdx].ms = ms;
-          liste[mevcutIdx].nick = isim;
-        }
-      } else {
-        liste.push({ nick: isim, ms });
-      }
-
-      liste.sort((a, b) => a.ms - b.ms);
-      const ilkOn = liste.slice(0, 10);
-      storageYaz(RECORDS_KEY, ilkOn);
+      const kayit = { nick: isim, ms: Math.round(ms) };
+      const guncelListe = rekorlariBirlestirVeSirala(rekorlariOku(), [kayit]);
+      storageYaz(RECORDS_KEY, guncelListe);
       rekorlariCiz();
-    }
-
-    function rekorlariTemizle() {
-      storageSil(RECORDS_KEY);
-      rekorlariCiz();
+      ortakRekorlariSenkronizeEt(kayit);
     }
 
     function rekorlariCiz() {
@@ -1048,9 +1078,6 @@
     }
     if (changeNameBtn) {
       changeNameBtn.addEventListener("click", cikisYap);
-    }
-    if (resetRecordsBtn) {
-      resetRecordsBtn.addEventListener("click", rekorlariTemizle);
     }
 
     if (nickInput) {
