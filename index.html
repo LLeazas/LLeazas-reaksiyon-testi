@@ -27,6 +27,7 @@
 
     html, body {
       cursor: crosshair;
+      min-height: 100vh;
     }
 
     body {
@@ -43,12 +44,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 48px 24px 120px;
+      padding: 36px 20px 100px;
       user-select: none;
       transition: background-color 0.25s ease;
     }
 
     .container {
+      position: relative;
+      z-index: 5;
       width: 100%;
       max-width: 720px;
       background: var(--bg-card);
@@ -173,4 +176,200 @@
     }
 
     .field-label {
-      font-
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .text-input.input-error {
+      border-color: #ef4444;
+    }
+
+    .start-btn {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .error-msg {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #ef4444;
+      min-height: 18px;
+    }
+
+    .error-msg.visible {
+      display: inline-flex;
+    }
+
+    .error-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Oyun Ekranı */
+    .game-view {
+      display: none;
+    }
+
+    body.game-started .game-view {
+      display: block;
+    }
+
+    .player-bar {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mini-btn {
+      background: var(--bg-card-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .arena {
+      margin-top: 16px;
+      min-height: 310px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 24px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .arena * {
+      pointer-events: none;
+    }
+
+    .arena:hover {
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .arena.state-waiting {
+      background: #17171c;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .arena.state-ready {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: 0 0 40px var(--accent-glow);
+    }
+
+    .arena.state-early {
+      background: #271215;
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .arena.state-ready .badge {
+      background: rgba(0, 0, 0, 0.16);
+      color: var(--accent-text);
+    }
+
+    .arena-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .arena-ms {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 6px 0 10px;
+      display: none;
+    }
+
+    .arena.state-result .arena-ms {
+      display: block;
+      color: var(--accent);
+    }
+
+    .arena-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 440px;
+      line-height: 1.5;
+    }
+
+    .arena.state-ready .arena-sub {
+      color: rgba(9, 9, 11, 0.82);
+      font-weight: 500;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-
