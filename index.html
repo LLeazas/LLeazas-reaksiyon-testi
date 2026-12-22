@@ -27,7 +27,6 @@
 
     html, body {
       cursor: crosshair;
-      min-height: 100vh;
     }
 
     body {
@@ -44,14 +43,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 36px 20px 100px;
+      padding: 48px 24px 120px;
       user-select: none;
       transition: background-color 0.25s ease;
     }
 
     .container {
-      position: relative;
-      z-index: 5;
       width: 100%;
       max-width: 720px;
       background: var(--bg-card);
@@ -464,8 +461,8 @@
       position: relative;
       width: 100%;
       max-width: 1240px;
-      margin: 56px auto 24px auto;
-      padding: 48px 24px;
+      margin: 72px auto 40px auto;
+      padding: 56px 24px;
       background: #000000;
       display: flex;
       align-items: center;
@@ -582,7 +579,7 @@
     <section id="loginView" class="login-box">
       <div>
         <h1 class="login-title">Kayıt Ol ve Başla</h1>
-        <p class="login-sub">İsmini ve şifreni yazarak kaydol veya giriş yap. Kaydın ve rekorların sayfaya çık-gir yapınca kalır.</p>
+        <p class="login-sub">İsmini yaz (şifre koymak istersen yazabilirsin, istemezsen boş bırakabilirsin). Kaydın ve rekorların sayfaya çık-gir yapınca kalır.</p>
       </div>
 
       <div class="field-group">
@@ -592,8 +589,8 @@
       </div>
 
       <div class="field-group">
-        <label for="passInput" class="field-label">Şifre</label>
-        <input id="passInput" type="password" maxlength="24" class="text-input" placeholder="Şifreni yaz" autocomplete="off">
+        <label for="passInput" class="field-label">Şifre (isteğe bağlı)</label>
+        <input id="passInput" type="password" maxlength="24" class="text-input" placeholder="İstersen şifre yaz, istemezsen boş bırak" autocomplete="off">
       </div>
 
       <button type="button" id="startGameBtn" class="start-btn">Kaydol ve Oyuna Geç</button>
@@ -640,7 +637,7 @@
   <div class="lleazas-holiday-cookie" data-spawn="right-bottom" title="Tıkla!">❄️</div>
 
   <script>
-  window.ORTAK_SIRALAMA_URL = "https://lleazas-reaksiyon-default-rtdb.europe-west1.firebasedatabase.app/records.json";
+  window.ORTAK_SIRALAMA_URL = "https://lleazas-reaksiyon-default-rtdb.europe-
     window.sfx = (() => {
       let enabled = true;
       let ctx = null;
@@ -841,10 +838,9 @@
       const isim = nickInput ? nickInput.value.trim() : "";
       const sifre = passInput ? passInput.value : "";
 
-      if (!isim || !sifre) {
-        hataGoster("Bu isim önceden alınmış");
-        if (!isim && nickInput) nickInput.focus();
-        else if (!sifre && passInput) passInput.focus();
+      if (!isim) {
+        hataGoster("Lütfen bir isim yaz");
+        if (nickInput) nickInput.focus();
         return;
       }
 
@@ -853,14 +849,6 @@
       const mevcut = uyeler[anahtar];
 
       if (mevcut) {
-        if (mevcut.sifre === sifre) {
-          hataTemizle();
-          oyunaGir(mevcut.isim);
-          try {
-            window.sfx.start();
-          } catch (_) {}
-          return;
-        }
         hataGoster("Bu isim önceden alınmış");
         if (nickInput) nickInput.focus();
         return;
@@ -1069,11 +1057,6 @@
     }
 
     if (passInput) {
-      passInput.addEventListener("input", () => {
-        if (loginError && loginError.classList.contains("visible")) {
-          hataTemizle();
-        }
-      });
       passInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
