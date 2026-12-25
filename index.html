@@ -300,4 +300,159 @@
       border-color: rgba(255, 255, 255, 0.18);
     }
 
-    .arena.
+    .arena.state-waiting {
+      background: #17171c;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .arena.state-ready {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: 0 0 40px var(--accent-glow);
+    }
+
+    .arena.state-early {
+      background: #271215;
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .arena.state-ready .badge {
+      background: rgba(0, 0, 0, 0.16);
+      color: var(--accent-text);
+    }
+
+    .arena-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .arena-ms {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 6px 0 10px;
+      display: none;
+    }
+
+    .arena.state-result .arena-ms {
+      display: block;
+      color: var(--accent);
+    }
+
+    .arena-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 440px;
+      line-height: 1.5;
+    }
+
+    .arena.state-ready .arena-sub {
+      color: rgba(9, 9, 11, 0.82);
+      font-weight: 500;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill-accent {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Sağ Alt Sıralama Kutusu */
+    .records-panel {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 270px;
+      max-width: calc(100vw - 36px);
+      background: rgba(17, 17, 21, 0.95);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+      z-index: 30;
+      display: none;
+      backdrop-filter: blur(8px);
+    }
+
+    body.game-started .records-panel {
+      display: block;
+    }
+
+    .records-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .records-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .records-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .record-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--bg-card-soft);
+    }
+
+    .record-rank-nick {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .record-ms {
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .records-empty {
+      font-size: 12px;
+      color: var(--text-muted);
